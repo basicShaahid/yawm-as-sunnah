@@ -1,5 +1,5 @@
 /* V13.4 — readable sage-and-cream light mode, large manual tasbih, and brief entry animation. */
-body:not(.dark){--bg:#edf0df;--panel:#f4f5ea;--ink:#23392e;--muted:#506454;--line:#bacbb5;--green:#285e47;--soft:#dce8d5;--hero:#d1e4ce;--shadow:0 8px 24px #26452b12}
+body:not(.dark){--bg:#edf0df;--panel:#f4f5ea;--ink:#23392e;--muted:#506454;--line:#bacbb5;--green:#285e47;--soft:#dce8d5;--shadow:0 8px 24px #26452b12}
 body:not(.dark) .worship-circle.is-primary{background:#d4e7cf;color:#203a2e;border-color:#719678}
 body:not(.dark) .worship-circle.is-primary .circle-icon,body:not(.dark) .worship-circle.is-primary .circle-sub,body:not(.dark) .worship-circle.is-primary .circle-progress{color:#315c44}
 body:not(.dark) .worship-circle.is-primary .ring-track{stroke:#8ca88b}
@@ -23,3 +23,5 @@ body:not(.dark) .v134-count-help{color:#506454}
 @keyframes v134-welcome{0%,64%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes v134-welcome-mark{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.welcome-splash{display:none}}
+ 
+.quiet-motion .welcome-splash{display:none}
