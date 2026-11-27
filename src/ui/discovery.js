@@ -67,11 +67,42 @@ export function exploreItems({db,plans,actions,stage,query,normalize,refs,topicM
  while(first.length||rest.length){if(first.length)out.push(first.shift());if(rest.length)out.push(rest.shift())}
  return out;
 }
+// Compact discovery tiles contain a preview only; all reading happens in the
+// separate viewer, which uses the exact same ordered snapshot as the grid.
 export function exploreBody({items,escape,refs}){
- const card=x=>{
-  if(x.type==='hadith'){const h=x.h;return '<article class="discovery-tile discovery-hadith"><span class="tag">Did you know? · Sahih hadith</span><span class="discovery-glyph" aria-hidden="true">✧</span><h3>'+escape(h.title)+'</h3><p>'+escape(h.summary)+'</p><p class="small">Summary · Sahih al-Bukhari '+h.n+'</p><button class="secondary" data-v135-hadith="'+h.n+'">Read Arabic hadith ›</button><a href="https://sunnah.com/bukhari:'+h.n+'" target="_blank" rel="noopener noreferrer">Full narration & translation ↗</a><div class="hadith-text" data-hadith-text="'+h.n+'" hidden></div></article>'}
-  if(x.type==='action'){const t=x.t;return '<button class="discovery-tile discovery-action" data-task="'+escape(t.id)+'"><span class="tag">Sunnah / worship guidance</span><span class="discovery-glyph" aria-hidden="true">◇</span><h3>'+escape(t.title)+'</h3><p>'+escape(t.desc)+'</p>'+(t.ref?'<span class="small">'+escape((refs[t.ref[0]]||t.ref[0])+' '+t.ref[1])+'</span>':'')+'<span class="catalog-open">Read guidance ›</span></button>'}
-  const d=x.d;return '<button class="discovery-tile discovery-dua" data-v135-dua="'+escape(d.id)+'"><span class="tag">'+escape(x.timed?'Relevant now · '+d.cat:d.cat)+'</span><h3>'+escape(d.title)+'</h3><span class="discovery-arab" lang="ar" dir="rtl">'+escape(d.arab)+'</span><p>'+escape(d.translation)+'</p><span class="small">'+escape(d.note)+'</span><span class="small">'+escape((refs[d.book]||d.book)+' '+d.num)+'</span><span class="catalog-open">Read dua ›</span></button>';
+ const card=(x,i)=>{
+  const title=x.type==='dua'?x.d.title:x.type==='hadith'?x.h.title:x.t.title;
+  const tag=x.type==='dua'?(x.timed?'Relevant now · Dua':'Dua & dhikr'):x.type==='hadith'?'Did you know? · Hadith':'Sunnah practice';
+  const symbol=x.type==='dua'?'۞':x.type==='hadith'?'✧':'◇';
+  const preview=x.type==='dua'?x.d.arab:x.type==='hadith'?x.h.summary:x.t.desc;
+  const ref=x.type==='dua'?(refs[x.d.book]||x.d.book)+' '+x.d.num:x.type==='hadith'?'Bukhari '+x.h.n:x.t.ref?(refs[x.t.ref[0]]||x.t.ref[0])+' '+x.t.ref[1]:'Worship guidance';
+  return '<button type="button" class="discovery-tile explore-square explore-'+x.type+'" data-explore-index="'+i+'" aria-label="Read '+escape(title)+'"><span class="explore-type">'+escape(tag)+'</span><span class="explore-symbol" aria-hidden="true">'+symbol+'</span><strong>'+escape(title)+'</strong><span class="explore-preview" '+(x.type==='dua'?'lang="ar" dir="rtl"':'')+'>'+escape(preview)+'</span><span class="explore-ref">'+escape(ref)+'</span></button>';
  };
- return '<div class="discovery-grid discovery-reels" aria-label="Explore feed">'+(items.map((x,i)=>'<section class="discovery-reel" aria-label="Item '+(i+1)+' of '+items.length+'"><div class="reel-number">'+(i+1)+' / '+items.length+'</div>'+card(x)+'</section>').join('')||'<p class="small">No matching content. Try a different search or browse the Dua library.</p>')+'</div>';
+ return '<div class="discovery-grid explore-mosaic" aria-label="Explore collections">'+(items.map(card).join('')||'<p class="small">No matching content. Try a different search.</p>')+'</div>';
+}
+
+// Detail markup intentionally preserves the full text and occasion, rather
+// than extending the preview or inventing additional religious information.
+export function exploreDetail({item:x,index,total,escape:e,source,learningHTML,getDua,prefs}){
+ let body='',title='',tag='';
+ if(x.type==='dua'){
+  const d=x.d;title=d.title;tag=x.timed?'Relevant now · Dua & dhikr':'Dua & dhikr';
+  body='<div class="explore-full-arab" lang="ar" dir="rtl">'+e(d.arab)+'</div>'+
+   (prefs.translit?'<div class="explore-reading-label">Transliteration</div><p class="explore-latin">'+e(d.latin)+'</p>':'')+
+   (prefs.translation?'<div class="explore-reading-label">English meaning</div><p>'+e(d.translation)+'</p>':'')+
+   '<div class="explore-reading-label">When to recite</div><p>'+e(d.note)+'</p>'+
+   (d.n?'<p class="small">Reported count: '+e(d.n)+'</p>':'')+
+   '<div class="explore-source">'+source(d.book,d.num)+'<p class="small">'+e(d.grade)+'</p></div>'+learningHTML(d)+
+   '<button class="primary explore-read-btn" data-explore-reader="'+index+'">Open recitation reader ›</button>';
+ }else if(x.type==='action'){
+  const t=x.t;title=t.title;tag='Sunnah / worship guidance';
+  body='<p>'+e(t.desc)+'</p>'+(t.ref?'<div class="explore-source">'+source(...t.ref)+'</div>':'')+
+   (t.items.length?'<div class="explore-reading-label">Included recitations</div>'+t.items.map(getDua).filter(Boolean).map(d=>'<div class="explore-action-dua"><strong>'+e(d.title)+'</strong><div class="explore-full-arab" lang="ar" dir="rtl">'+e(d.arab)+'</div>'+(prefs.translit?'<p class="explore-latin">'+e(d.latin)+'</p>':'')+(prefs.translation?'<p>'+e(d.translation)+'</p>':'')+'<p class="small">'+e(d.note)+'</p>'+source(d.book,d.num)+'</div>').join('')+'<button class="primary explore-read-btn" data-explore-reader="'+index+'">Open guided reader ›</button>':'')+
+   (t.id==='quran-extra'?'<a href="https://quran.com/" target="_blank" rel="noopener noreferrer">Read the Qur’an ↗</a>':'');
+ }else{
+  const h=x.h;title=h.title;tag='Did you know? · Sahih hadith';
+  body='<p>'+e(h.summary)+'</p><p class="small">Summary · Sahih al-Bukhari '+h.n+'</p>'+
+   '<div class="explore-hadith-actions"><button class="secondary" data-v135-hadith="'+h.n+'">Read Arabic hadith ›</button><a href="https://sunnah.com/bukhari:'+h.n+'" target="_blank" rel="noopener noreferrer">Full narration & translation ↗</a><div class="hadith-text" data-hadith-text="'+h.n+'" hidden></div></div>';
+ }
+ return '<article class="explore-detail-card" data-explore-slide="'+index+'" aria-label="Item '+(index+1)+' of '+total+'"><div class="explore-detail-inner"><span class="tag">'+e(tag)+'</span><h2>'+e(title)+'</h2>'+body+'<p class="small explore-review">Source-linked content · Qualified scholarly review pending.</p></div></article>';
 }

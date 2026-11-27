@@ -161,3 +161,8 @@ The welcome remains three seconds and has no Skip control. `src/ui/settings.js` 
 ## V13.7 — Explore reading flow and library expansion
 
 Explore uses a finite, full-width vertical feed with native scrolling; items open the existing reader or source/guidance detail. A fresh seed changes the order on entry or Refresh feed; applicable time-specific items are mixed with explicitly general learning. Search preserves the seed. `src/data/extended-recitations.js` adds checked Quranic excerpts and Sahih Bukhari/Muslim everyday supplications, independent of Home collections. `styles/experience.css` contains the floating nav, feed and subdued light palette. No external content is automatically assigned a new religious occasion. Independent scholarly review remains pending.
+
+
+## V13.8 — Explore grid and reading viewer
+
+Explore returns to compact three-column desktop and two-column mobile tiles. A native dialog opens at the selected item and offers vertical scrolling with gentle snap alignment, Previous/Next and a return to the unchanged grid. The viewer uses a snapshot of the current search/order, does not modify guided worship progress, and restores the selected item when returning from the recitation Reader. Long content remains freely scrollable. Hadith summaries, Arabic-on-demand and source links are unchanged. No religious data added or modified.

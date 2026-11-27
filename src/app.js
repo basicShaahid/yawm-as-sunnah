@@ -2,7 +2,7 @@
 'use strict';
 import {extendRecitations} from './data/extended-recitations.js';
 import {renderSettings} from './ui/settings.js';
-import {libraryBody,exploreItems,exploreBody} from './ui/discovery.js';
+import {libraryBody,exploreItems,exploreBody,exploreDetail} from './ui/discovery.js';
 import {fetchArabicHadith} from './data/hadith.js';
 import {evidenceFor} from './data/evidence.js';
 import {refs,db,dua,quran,getDua,ids,post,morn,eve,sleep} from './data/recitations.js';
@@ -523,7 +523,7 @@ const v134Finish=grFinish;grFinish=function(){if(!v134CanAdvance())return;return
 
 
 // V13.5: independent catalog and relevant discovery views. Existing reader and worship state remain shared.
-let v135Catalog='',v135LibraryQuery='',v135ExploreQuery='',v135Observer=null,v137Seed=(Math.random()*4294967296)>>>0;
+let v135Catalog='',v135LibraryQuery='',v135ExploreQuery='',v135Observer=null,v137Seed=(Math.random()*4294967296)>>>0,v138Items=[];
 function v135LibraryBody(){return libraryBody({db,selected:v135Catalog,query:v135LibraryQuery,escape:escapeHtml,normalize,refs})}
 library=function(){return '<div class="catalog-page">'+heading('Duas','Browse remembrance by occasion and category.')+'<input class="search" type="search" id="v135LibrarySearch" aria-label="Search duas" placeholder="Search duas, Arabic, occasion or reference…" value="'+escapeHtml(v135LibraryQuery)+'"><div id="v135LibraryResults">'+v135LibraryBody()+'</div></div>'};
 function v135ExploreBody(){
@@ -534,9 +534,10 @@ function v135ExploreBody(){
   for(const t of extras)if(!actions.some(a=>a.id===t.id))actions.push({...t,desc:t.id==='lastbaqarah'?t.desc:'When preparing to sleep: '+t.desc});
  }
  visibleTasks=actions;
- return exploreBody({items:exploreItems({db,plans,actions,stage:s.stage,query:v135ExploreQuery,normalize,refs,topicMap,seed:v137Seed}),escape:escapeHtml,refs});
+ v138Items=exploreItems({db,plans,actions,stage:s.stage,query:v135ExploreQuery,normalize,refs,topicMap,seed:v137Seed});
+ return exploreBody({items:v138Items,escape:escapeHtml,refs});
 }
-explore=function(){const s=state();return '<div class="y13-explore discovery-page">'+heading('Explore','Remembrance, Sunnah and authentic teachings for '+escapeHtml(s.t.valid?periodLabel(s.stage,s):'your day')+'.')+'<input class="search" type="search" id="v135ExploreSearch" aria-label="Search Explore" placeholder="Search duas, Sunnah or hadith…" value="'+escapeHtml(v135ExploreQuery)+'"><div class="reel-toolbar"><span>Swipe up or scroll to discover</span><button type="button" class="secondary" data-v137-refresh>Refresh feed ↻</button></div><div id="v135ExploreResults">'+v135ExploreBody()+'</div><p class="y13-foot">Hadith cards are summaries of cited narrations. Arabic is loaded from the public Hadith API on request. General learning is not a prescription for a particular hour. Source-linked content; qualified review pending.</p></div>'};
+explore=function(){const s=state();return '<div class="y13-explore discovery-page">'+heading('Explore','Remembrance, Sunnah and authentic teachings for '+escapeHtml(s.t.valid?periodLabel(s.stage,s):'your day')+'.')+'<input class="search" type="search" id="v135ExploreSearch" aria-label="Search Explore" placeholder="Search duas, Sunnah or hadith…" value="'+escapeHtml(v135ExploreQuery)+'"><div class="reel-toolbar"><span>Tap a tile to read & swipe</span><button type="button" class="secondary" data-v137-refresh>Refresh feed ↻</button></div><div id="v135ExploreResults">'+v135ExploreBody()+'</div><p class="y13-foot">Hadith cards are summaries of cited narrations. Arabic is loaded from the public Hadith API on request. General learning is not a prescription for a particular hour. Source-linked content; qualified review pending.</p></div>'};
 function v135MountDiscovery(){
  v135Observer?.disconnect();
  if(!motionAllowed()||!('IntersectionObserver'in window))return;
@@ -580,4 +581,73 @@ document.addEventListener('click',e=>{
  v137Seed=(Math.random()*4294967296)>>>0;
  const result=$('#v135ExploreResults');if(result){result.innerHTML=v135ExploreBody();v135MountDiscovery();result.scrollIntoView({block:'start',behavior:'auto'})}
 });
+// Explore viewer is independent of the worship Reader. Snapshot the grid order
+// at opening; scrolling never reshuffles, counts, or completes a recitation.
+let v138Index=0,v138Snapshot=[],v138Trigger=null,v138Frame=0,v138Restore=-1;
+const v138Dialog=()=>$('#exploreViewer');
+const v138Scroll=()=>$('#exploreViewerScroll');
+function v138Update(){
+ const sc=v138Scroll();if(!sc||!v138Dialog()?.open)return;
+ const top=sc.getBoundingClientRect().top;
+ let nearest=0,dist=Infinity;
+ for(const slide of sc.querySelectorAll('[data-explore-slide]')){
+  const r=slide.getBoundingClientRect();
+  // If a long card spans the viewport, it remains the active item.
+  const delta=r.top<=top+4&&r.bottom>top+4?0:Math.abs(r.top-top);
+  if(delta<dist){dist=delta;nearest=Number(slide.dataset.exploreSlide)}
+ }
+ v138Index=nearest;
+ $('#exploreViewerIndex').textContent=(nearest+1)+' / '+v138Snapshot.length;
+ $('#explorePrev').disabled=nearest===0;$('#exploreNext').disabled=nearest===v138Snapshot.length-1;
+}
+function v138Jump(index,smooth=false){
+ const sc=v138Scroll(),slide=sc?.querySelector('[data-explore-slide="'+index+'"]');
+ if(!slide)return;
+ const y=slide.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
+ sc.scrollTo({top:y,behavior:smooth&&motionAllowed()?'smooth':'instant'});v138Index=index;
+ $('#exploreViewerIndex').textContent=(index+1)+' / '+v138Snapshot.length;
+ $('#explorePrev').disabled=index===0;$('#exploreNext').disabled=index===v138Snapshot.length-1;
+}
+function v138Open(index,trigger=null,items=v138Items){
+ const dialog=v138Dialog(),sc=v138Scroll();
+ if(!dialog||!sc||!items[index])return;
+ v138Snapshot=[...items];v138Trigger=trigger||v138Trigger;
+ sc.innerHTML=v138Snapshot.map((item,i)=>exploreDetail({item,index:i,total:v138Snapshot.length,escape:escapeHtml,source,learningHTML,getDua,prefs})).join('');
+ document.body.classList.add('explore-viewing');
+ if(!dialog.open)dialog.showModal();
+ v138Jump(index);$('#exploreClose').focus({preventScroll:true});
+ requestAnimationFrame(()=>{if(dialog.open)v138Jump(index)});
+}
+function v138Close(){
+ const dialog=v138Dialog();if(dialog?.open)dialog.close();
+ document.body.classList.remove('explore-viewing');
+}
+v138Scroll()?.addEventListener('scroll',()=>{if(!v138Frame)v138Frame=requestAnimationFrame(()=>{v138Frame=0;v138Update()})},{passive:true});
+v138Dialog()?.addEventListener('close',()=>{
+ // Do not clear the underlying grid, its seed, search, or scroll position.
+ if(!v138Dialog().open)document.body.classList.remove('explore-viewing');
+ if(v138Restore<0&&$('#reader').hidden)v138Trigger?.focus({preventScroll:true});
+});
+v138Dialog()?.addEventListener('keydown',e=>{
+ if(e.target.closest('button,a,summary,input'))return;
+ if(e.key==='ArrowDown'&&e.altKey){e.preventDefault();v138Jump(Math.min(v138Snapshot.length-1,v138Index+1),true)}
+ if(e.key==='ArrowUp'&&e.altKey){e.preventDefault();v138Jump(Math.max(0,v138Index-1),true)}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-explore-index],[data-explore-reader],#exploreClose,#explorePrev,#exploreNext');if(!b)return;
+ if(b.hasAttribute('data-explore-index')){v138Restore=-1;v138Open(Number(b.dataset.exploreIndex),b);return}
+ if(b.id==='exploreClose'){v138Restore=-1;v138Close();return}
+ if(b.id==='explorePrev'||b.id==='exploreNext'){v138Jump(v138Index+(b.id==='explorePrev'?-1:1),true);return}
+ if(b.hasAttribute('data-explore-reader')){
+  const i=Number(b.dataset.exploreReader),x=v138Snapshot[i];if(!x)return;
+  v138Restore=i;v138Close();
+  if(x.type==='dua')showReader([x.d.id],state().date+'|explore','Explore · '+x.d.title);
+  else if(x.type==='action')openTask(x.t);
+ }
+});
+const v138CloseReader=closeReader;closeReader=function(){
+ const restore=v138Restore;v138Restore=-1;v138CloseReader();
+ if(restore>=0&&page==='Explore')v138Open(restore,v138Trigger,v138Snapshot);
+};
+
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
