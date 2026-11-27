@@ -17,12 +17,15 @@ body:not(.dark) .v134-count-help{color:#506454}
 #reader.y13-guided #grNext:disabled{opacity:.55;cursor:not-allowed}
 @media(max-height:600px){#reader.y13-guided .v134-count .gr-beadzone{height:112px}.v134-count-help{font-size:11px}}
 .evidence-links a{font-weight:650}
-/* Keep the greeting visible for 4.4 seconds, then fade over the final 0.6 seconds. */
-.welcome-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#183e32;color:#f5e7bc;pointer-events:none;animation:v134-welcome 5s ease both}
-.welcome-splash>div{text-align:center;animation:v134-welcome-mark .72s ease both;padding:24px}
-.welcome-splash img{width:64px;height:64px}.welcome-splash p{font-size:22px;margin:12px 0}.welcome-splash strong{display:block;font:normal 29px Georgia,serif;color:#fffdf7}
-@keyframes v134-welcome{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes v134-welcome-mark{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.welcome-splash{display:none}}
- 
-.quiet-motion .welcome-splash{display:none}
+/* Mobile-safe welcome: visible immediately; JS starts the three-second foreground timer.
+ * Reduced-motion mode retains a static greeting and skips the movement/fade. */
+.welcome-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#183e32;color:#f5e7bc;opacity:1;visibility:visible;transition:opacity .3s ease;touch-action:manipulation}
+.welcome-splash>div{text-align:center;padding:24px;animation:v135-mark .5s ease both}
+.welcome-splash img{width:68px;height:68px}
+.welcome-splash p{font-size:24px;margin:12px 0}
+.welcome-splash strong{display:block;font:normal clamp(24px,6vw,31px) Georgia,serif;color:#fffdf7}
+.welcome-splash button{background:transparent;color:#e5d4a0;border:1px solid #789084;border-radius:24px;padding:8px 18px;margin-top:23px;font-size:13px;min-height:44px}
+.welcome-splash.welcome-exit{opacity:0;pointer-events:none}
+@keyframes v135-mark{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.welcome-splash,.welcome-splash>div{animation:none;transition:none}}
+.quiet-motion .welcome-splash,.quiet-motion .welcome-splash>div{animation:none;transition:none}

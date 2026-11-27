@@ -1,5 +1,7 @@
 
 'use strict';
+import {libraryBody,exploreItems,exploreBody} from './ui/discovery.js';
+import {fetchArabicHadith} from './data/hadith.js';
 import {evidenceFor} from './data/evidence.js';
 import {refs,db,dua,quran,getDua,ids,post,morn,eve,sleep} from './data/recitations.js';
 import {priorityFor,renderWorshipHome} from './ui/worship-home.js';
@@ -516,5 +518,47 @@ const v134Move=grMove;grMove=function(dir){if(dir>0&&!v134CanAdvance())return;re
 const v134Finish=grFinish;grFinish=function(){if(!v134CanAdvance())return;return v134Finish()};
 // The guided counter always uses beads; preserve the selected library counter preference.
 
+
+
+// V13.5: independent catalog and relevant discovery views. Existing reader and worship state remain shared.
+let v135Catalog='',v135LibraryQuery='',v135ExploreQuery='',v135Observer=null;
+function v135LibraryBody(){return libraryBody({db,selected:v135Catalog,query:v135LibraryQuery,escape:escapeHtml,normalize,refs})}
+library=function(){return '<div class="catalog-page">'+heading('Duas','Browse remembrance by occasion and category.')+'<input class="search" type="search" id="v135LibrarySearch" aria-label="Search duas" placeholder="Search duas, Arabic, occasion or reference…" value="'+escapeHtml(v135LibraryQuery)+'"><div id="v135LibraryResults">'+v135LibraryBody()+'</div></div>'};
+function v135ExploreBody(){
+ const s=state(),plans=y13Plans(s),actions=y13Actions(s);
+ // Include before-bed actions only when applicable; do not equate night time with going to sleep.
+ if(s.t.valid&&['Isha','Night worship','Tahajjud'].includes(s.stage)){
+  const extras=periodTasks('Bedtime',s).filter(t=>['sleep','lastbaqarah','ayatkursi','threequls','sleep-final'].includes(t.id));
+  for(const t of extras)if(!actions.some(a=>a.id===t.id))actions.push({...t,desc:t.id==='lastbaqarah'?t.desc:'When preparing to sleep: '+t.desc});
+ }
+ visibleTasks=actions;
+ return exploreBody({items:exploreItems({db,plans,actions,stage:s.stage,query:v135ExploreQuery,normalize,refs,topicMap}),escape:escapeHtml,refs});
+}
+explore=function(){const s=state();return '<div class="y13-explore discovery-page">'+heading('Explore','Remembrance, Sunnah and authentic teachings for '+escapeHtml(s.t.valid?periodLabel(s.stage,s):'your day')+'.')+'<input class="search" type="search" id="v135ExploreSearch" aria-label="Search Explore" placeholder="Search duas, Sunnah or hadith…" value="'+escapeHtml(v135ExploreQuery)+'"><div id="v135ExploreResults">'+v135ExploreBody()+'</div><p class="y13-foot">Hadith cards are summaries of cited narrations. Arabic is loaded from the public Hadith API on request. General learning is not a prescription for a particular hour. Source-linked content; qualified review pending.</p></div>'};
+function v135MountDiscovery(){
+ v135Observer?.disconnect();
+ if(!motionAllowed()||!('IntersectionObserver'in window))return;
+ // Reveal only after an item enters the viewport; no hidden content if JS or motion is disabled.
+ v135Observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('discovery-enter');v135Observer.unobserve(e.target)}}),{threshold:.1});
+ document.querySelectorAll('.discovery-tile').forEach(el=>v135Observer.observe(el));
+}
+const v135Render=render;render=function(){v135Render();v135MountDiscovery()};
+document.addEventListener('input',e=>{
+ if(e.target.id==='v135ExploreSearch'){v135ExploreQuery=e.target.value;$('#v135ExploreResults').innerHTML=v135ExploreBody();v135MountDiscovery()}
+ if(e.target.id==='v135LibrarySearch'){v135LibraryQuery=e.target.value;v135Catalog='';$('#v135LibraryResults').innerHTML=v135LibraryBody()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v135-category],[data-v135-dua],[data-v135-hadith]');if(!b)return;
+ if(b.hasAttribute('data-v135-category')){v135Catalog=b.dataset.v135Category;v135LibraryQuery='';render();window.scrollTo(0,0);return}
+ if(b.dataset.v135Dua){const d=getDua(b.dataset.v135Dua);if(d)showReader([d.id],state().date+'|explore','Explore · '+d.title);return}
+ if(b.dataset.v135Hadith){
+  const n=Number(b.dataset.v135Hadith),box=b.parentElement.querySelector('[data-hadith-text]');if(!box)return;
+  if(!box.hidden&&box.dataset.loaded==='1'){box.hidden=true;b.textContent='Read Arabic hadith ›';return}
+  if(box.dataset.loaded==='1'){box.hidden=false;b.textContent='Hide Arabic hadith';return}
+  box.hidden=false;box.textContent='Loading Arabic narration…';b.disabled=true;
+  fetchArabicHadith(n).then(text=>{box.textContent=text;box.lang='ar';box.dir='rtl';box.dataset.loaded='1';b.textContent='Hide Arabic hadith'}).catch(()=>{box.textContent='Arabic text is unavailable right now. Use the full narration link above.'}).finally(()=>{b.disabled=false});
+ }
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b?.dataset.nav==='Duas'){v135Catalog='';v135LibraryQuery=''}if(b?.dataset.nav==='Explore')v135ExploreQuery=''},true);
 
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
