@@ -342,7 +342,9 @@ function y13Plans(s){
  }
  return out;
 }
+// Test-clock sessions use a separate in-memory store; real session progress stays private.
 function y13Record(plan){let bag=previewTime?y13Test:y13Live;let r=bag[plan.key];if(!r||!Array.isArray(r.done)||!r.counts||typeof r.counts!=='object')r=bag[plan.key]={done:[],counts:{},started:false};return r}
+// Count only confirmed entries in this collection. A partial tasbih count is not a finished entry.
 function y13Stats(plan,r=y13Record(plan)){const finished=plan.ids.filter(id=>r.done.includes(id)).length;return {finished,left:plan.ids.length-finished,total:plan.ids.length}}
 function y13Meter(n,total){return '<span class="y13-meter" role="progressbar" aria-label="Recitation collection progress" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'"><i style="width:'+Math.round(100*n/Math.max(1,total))+'%"></i></span>'}
 function y13Choice(plan,first=false){
@@ -443,9 +445,12 @@ settings=v12Settings;
 
 /* V13.1: prioritize the available collection, retain distinct occasion conditions. */
 let y14View='home';
+// Keep one shared state model across desktop and mobile. Layout changes never reset counts.
+// The key triggers the entrance animation only when the period or priority changes.
 let lastOrbitKey='';
 function y14Home(s){
   focusStage=null;displayedGuide=null;visibleTasks=[];sectionScope='Today|'+s.stage;
+  // Derive presentation from the existing religious collections; do not duplicate timing rules.
   const plans=y13HomePlans=y13Plans(s);
   const priority=priorityFor(plans.find(p=>p.id==='post'),plans.find(p=>p.id==='morning'||p.id==='evening'),p=>y13Stats(p).left,!!s.current);
   const key=[s.stage,priority,!!previewTime].join('|'),animate=key!==lastOrbitKey&&motionAllowed();

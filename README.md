@@ -131,3 +131,13 @@ The homepage uses three circular, time-aware controls without numbered labels. T
 - `sw.js`: offline cache, including all module dependencies and styles.
 
 Native JavaScript ES modules are used with no bundler or build step. Serve through a local HTTP server (`python -m http.server 8000`) rather than opening the HTML with `file://`. TypeScript and a component framework may be introduced incrementally after browser regression tests. The religious content, progress storage and prayer-time calculations are not intentionally changed in this release.
+
+
+## V13.3 — Desktop and mobile homepage layouts
+
+- `styles/home.css`: shared circle styling, completed-state gold treatment, progress rings, timetable and accessibility.
+- `styles/home.desktop.css`: wide layout (860 CSS pixels and above), primary circle in the centre with secondary choices on either side.
+- `styles/home.mobile.css`: narrow layout (below 860 CSS pixels), primary circle above two smaller circles, with adjustments for compact phones.
+- The same component and state are shared across both layouts; resizing does not reset prayer or recitation progress. Completed circles remain reviewable and have a text/checkmark cue alongside the gold finish.
+- Today’s prayer timetable is expanded by default and permanently positioned above the live clock, with six columns on desktop and three columns on mobile. Sunrise is a time boundary, not an additional obligatory prayer.
+- The service worker precaches both layout files. No change to source-linked religious content or calculation rules.

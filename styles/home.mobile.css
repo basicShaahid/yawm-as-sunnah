@@ -1,0 +1,28 @@
+/* Mobile / narrow tablet (below 860px).
+ * A thumb-friendly triangle keeps the priority above two smaller circles.
+ * Fluid sizes fit narrow phones without horizontal scrolling.
+ */
+@media(max-width:859px){
+ .worship-home{max-width:620px;gap:12px}
+ .worship-home .y14-greet{padding:14px 6px 4px}
+ .worship-orbit{max-width:410px;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:9px 0 8px}
+ .worship-circle.is-primary{grid-column:1/-1;max-width:260px;padding:26px}
+ .worship-circle.is-secondary{max-width:180px;padding:16px}
+ .circle-title{font-size:15px}
+ .is-primary .circle-title{font-size:24px}
+ .circle-action,.circle-progress{font-size:11px}
+ .home-times-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:400px){
+ .worship-orbit{max-width:330px;gap:11px 8px}
+ .worship-circle.is-primary{max-width:225px;padding:20px}
+ .worship-circle.is-secondary{max-width:145px;padding:12px}
+ .circle-content{gap:3px}
+ .circle-icon{width:20px;height:20px}.is-primary .circle-icon{width:29px;height:29px}
+ .circle-title{font-size:13px}.is-primary .circle-title{font-size:22px}
+ .circle-action,.circle-progress{font-size:10px}
+ .is-primary .circle-action{font-size:12px;padding:7px 9px}
+ .home-timetable{padding:10px}
+ .home-times-heading h2{font-size:14px}
+ .home-time{padding:6px 3px}.home-time strong{font-size:13px}
+}
