@@ -156,3 +156,8 @@ The welcome uses a foreground-aware three-second timer (2.7s hold plus 0.3s fade
 ## V13.6 — Organized settings
 
 The welcome remains three seconds and has no Skip control. `src/ui/settings.js` renders seven clearly labelled collapsible sections, with `styles/settings.css` providing accessible switch styles and mobile spacing. Existing preference keys and validation/save handlers are reused. Advanced fields and supporting prayer-guide preferences are nested; no prayer calculation or recitation data has changed. The prayer section is open initially, and expanded sections are preserved on form rerender.
+
+
+## V13.7 — Explore reading flow and library expansion
+
+Explore uses a finite, full-width vertical feed with native scrolling; items open the existing reader or source/guidance detail. A fresh seed changes the order on entry or Refresh feed; applicable time-specific items are mixed with explicitly general learning. Search preserves the seed. `src/data/extended-recitations.js` adds checked Quranic excerpts and Sahih Bukhari/Muslim everyday supplications, independent of Home collections. `styles/experience.css` contains the floating nav, feed and subdued light palette. No external content is automatically assigned a new religious occasion. Independent scholarly review remains pending.
