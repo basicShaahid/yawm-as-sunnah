@@ -114,3 +114,20 @@ Chromium tests: six prayer periods including Tahajjud, date switch, pointer slid
 - 104 recitation records (six new Qur'anic supplications, checked against https://quran.com/23/118, /26/83, /3/147, /7/126, /60/4, /28/16). These are general supplications, some excerpts, with original English meanings and no assigned repetition count or specific time. Five separate educational cards reference Qur'an 59:22–23, Bukhari 6464 and Bukhari 13; reflections are clearly editorial. No full scholarly audit or approval has been performed.
 - Share buttons open a local dialog for copying text or exporting PNG cards containing Arabic, transliteration, English meaning, source and review status. Canvas export uses device fonts; Arabic typography should be checked on physical devices. No external data submission.
 - Chromium DOM-injection tests: 320, 390, 768, 1440 and 1920px, all five obligatory prayer windows, Friday and Friday-night transition, both themes, progressive learning, PNG export, sticky bar, mobile nav hide/show, return to now, reduced motion and settings. No JavaScript errors detected in these tests. Physical iOS/Android, Safari, installed PWA and long-term persistence remain unverified. Prayer calculations remain estimates. Cache version updated to V12.
+
+
+## V13.2 — Circular worship selector and modular source
+
+The homepage uses three circular, time-aware controls without numbered labels. The primary choice grows to the top; secondary choices stay visible, and unavailable choices are disabled. Collection progress and prayer confirmation remain intact. Animation is CSS-based with a small JavaScript state-change trigger; reduced-motion preferences are respected.
+
+### Source layout
+
+- `index.html`: document shell, metadata and asset entry points.
+- `src/app.js`: existing prayer-time calculations, application state, reader, navigation, and settings (legacy logic retained for migration).
+- `src/data/recitations.js`: initial source-linked recitation dataset and collection definitions. The existing V12 additions still initialize in the app.
+- `src/ui/worship-home.js`: independent home component, priority selection and circular controls; JSDoc types for future TypeScript migration.
+- `styles/app.css`: existing design system and other screens.
+- `styles/home.css`: adaptive circular selector and animations.
+- `sw.js`: offline cache, including all module dependencies and styles.
+
+Native JavaScript ES modules are used with no bundler or build step. Serve through a local HTTP server (`python -m http.server 8000`) rather than opening the HTML with `file://`. TypeScript and a component framework may be introduced incrementally after browser regression tests. The religious content, progress storage and prayer-time calculations are not intentionally changed in this release.
