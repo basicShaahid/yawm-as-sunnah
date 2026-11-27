@@ -3,7 +3,6 @@
 const splash=document.querySelector('.welcome-splash');
 if(splash){
  let remaining=2700,started=0,timer=0,finished=false,scheduled=false;
- const skip=splash.querySelector('button');
  function finish(){if(finished)return;finished=true;clearTimeout(timer);splash.classList.add('welcome-exit');splash.inert=true;setTimeout(()=>splash.remove(),300)}
  function run(){if(finished||document.hidden||started)return;started=performance.now();timer=setTimeout(finish,remaining)}
  function visible(){
@@ -11,7 +10,6 @@ if(splash){
   if(document.hidden){if(started){remaining=Math.max(0,remaining-(performance.now()-started));clearTimeout(timer);started=0}return}
   if(scheduled)return;scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{scheduled=false;run()}))
  }
- skip?.addEventListener('click',finish);
  document.addEventListener('visibilitychange',visible);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',visible,{once:true});else visible();
 }

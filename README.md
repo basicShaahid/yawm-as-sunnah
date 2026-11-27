@@ -151,3 +151,8 @@ Home label, compact responsive circle layout, five shuffled Explore recommendati
 ## V13.5 — Contextual discovery and categorized duas
 
 The welcome uses a foreground-aware three-second timer (2.7s hold plus 0.3s fade), visible on reduced-motion devices with movement suppressed and a Skip control. Explore has a search field, no topic chips or random selection, and a finite mixed grid of relevant duas, conditional Sunnah practices and curated Bukhari teachings. Arabic hadith is fetched on demand from fawazahmed0/hadith-api v1 (jsDelivr), validating the reference and using textContent. English cards are original summaries linked to Sunnah.com, not republished translations. API availability is optional; offline summaries remain. `src/ui/discovery.js` separates library and feed logic, `src/data/hadith.js` contains curated references, `src/ui/welcome.js` controls launch, and `styles/discovery.css` defines responsive layouts. Dua categories are inspired by https://lifewithallah.com/dhikr-dua/ but use the existing dataset and original theme. Categories without local content are not invented. Source checking does not constitute independent scholarly approval. No external API key or paid service is required.
+
+
+## V13.6 — Organized settings
+
+The welcome remains three seconds and has no Skip control. `src/ui/settings.js` renders seven clearly labelled collapsible sections, with `styles/settings.css` providing accessible switch styles and mobile spacing. Existing preference keys and validation/save handlers are reused. Advanced fields and supporting prayer-guide preferences are nested; no prayer calculation or recitation data has changed. The prayer section is open initially, and expanded sections are preserved on form rerender.

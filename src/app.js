@@ -1,5 +1,6 @@
 
 'use strict';
+import {renderSettings} from './ui/settings.js';
 import {libraryBody,exploreItems,exploreBody} from './ui/discovery.js';
 import {fetchArabicHadith} from './data/hadith.js';
 import {evidenceFor} from './data/evidence.js';
@@ -561,4 +562,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b?.dataset.nav==='Duas'){v135Catalog='';v135LibraryQuery=''}if(b?.dataset.nav==='Explore')v135ExploreQuery=''},true);
 
+// Retain expanded sections across form saves; no change to the underlying preferences.
+let settingsExpanded=new Set(['prayer']);
+settings=function(s){
+ const existing=[...document.querySelectorAll('.settings-group')];
+ if(existing.length)settingsExpanded=new Set(existing.filter(el=>el.open).map(el=>el.dataset.settingsGroup));
+ return renderSettings({prefs,cities,date:s.date,escape:escapeHtml,entryCount:db.length,reportCount:store.get('yas-reports',[]).length,expanded:settingsExpanded});
+};
+// The mosque save rebuilds the view. Reopen its advanced panel so its status is visible.
+document.addEventListener('submit',e=>{if(e.target.id==='manual'){const msg=$('#manualMsg');if(msg)msg.closest('details').open=true}});
+document.addEventListener('invalid',e=>{if(e.target.closest('.settings-page')){let node=e.target.parentElement;while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement}}},true);
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
