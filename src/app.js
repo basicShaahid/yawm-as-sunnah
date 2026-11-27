@@ -1,5 +1,6 @@
 
 'use strict';
+import {localProof} from './data/proof-library.js';
 import {extendRecitations} from './data/extended-recitations.js';
 import {renderSettings} from './ui/settings.js';
 import {libraryBody,exploreItems,exploreBody,exploreDetail} from './ui/discovery.js';
@@ -96,9 +97,17 @@ const basePeriodV8=periodTasks, baseSettingsV8=settings, baseCalendarV8=calendar
 const topicMap={'Anxiety':['anxiety','distress','sufficient','musaEase'],'Sadness & hardship':['distress','ayub','calamity','yunus'],'Gratitude':['gratitude','hamd','fourwords'],'Uncertainty':['guidance','mercy','sufficient','lifeRectify'],'Forgiveness':['sayyid','adam','forgive','laylatPardon'],'Family':['family','parents','ibrahimPrayer','forgiveFamily'],'Provision':['musaProvision','fajrProvision','lifeRectify'],'Health & protection':['painName','painRefuge','protection','wellbeing'],'Patience & hope':['patience','yunus','ayub','goodBoth'],'Everyday life':['leaveHome','rain','mosquein','mosqueout','food'],'Night & sleep':['bedName','sleepSubmit','sleepPraise','nightAwake','kursi'],'Ramadan':['laylatPardon','adam','goodBoth']};
 const insight={forgive:['Seeking forgiveness after prayer acknowledges our shortcomings even after an act of worship.','What can I improve in my next prayer?'],peace:['This remembrance directs our longing for peace to Allah.','What worries can I entrust to Allah?'],sufficient:['These words express reliance on Allah.','What am I finding difficult to entrust to Allah?'],musaProvision:['Musa’s supplication recognises our dependence on Allah for goodness.','What lawful provision do I need to ask for?'],gratitude:['Gratitude includes using blessings in ways that please Allah.','Which blessing can I use well today?'],adam:['The supplication combines acknowledging wrongdoing with asking for mercy.','What do I need to repent for?'],family:['This supplication asks for goodness in family life and righteous example.','How can I model good character at home?'],laylatPardon:['Ask Allah for pardon during the last ten nights of Ramadan.','What do I hope Allah will forgive?'],juwayriyah:['The wording expresses praise on a vast scale.','Consider the greatness of Allah’s creation.'],dailyTawhid:['The remembrance affirms Allah’s oneness and sovereignty.','What helps me keep worship sincere?']};
 const virtues={twoWords:'The narration describes these two phrases as light on the tongue, heavy on the scale and beloved to the Most Merciful (Bukhari 6406).',dailyTawhid:'The narration describes forgiveness-related reward and protection from Satan for the day (Bukhari 3293; verify full wording in the source).',kursi:'The narration reports protection during the night when recited before sleep (Bukhari 2311).',sayyid:'The narration describes a virtue for reciting with certainty and dying during the relevant day or night (Bukhari 6306).'};
+// Local Arabic sources retain reference numbers; missing records are explicit.
+// English explanations are the app's existing summaries, not full translations.
+function proofHTML(book,num,d=null){
+ const p=localProof(book,num);
+ if(p)return '<details class="proof-record"><summary>Read original Arabic narration</summary><div class="proof-arab" lang="ar" dir="rtl">'+escapeHtml(p.arab)+'</div><p class="small">Arabic: Hadith API v1 · '+escapeHtml(refs[book]+' '+num)+' · dataset record '+escapeHtml(p.id)+'</p><p class="small">English context is separate; consult the cited source for a complete translation.</p></details>';
+ if(book==='quran'&&d)return '<div class="proof-verse"><strong>Qur’anic evidence · '+escapeHtml(num)+'</strong><div class="proof-arab" lang="ar" dir="rtl">'+escapeHtml(d.arab)+'</div><p>'+escapeHtml(d.translation)+'</p><p class="small">Local supplication or verse excerpt; not necessarily the entire verse.</p></div>';
+ return '<p class="small">Full Arabic text is not yet included for this reference. See the original source for verification.</p>';
+}
 function learningHTML(d){
  const e=evidenceFor(d);
- return '<details class="learn-more"><summary>Meaning, occasion & evidence</summary><p class="small"><b>When:</b> '+escapeHtml(d.note)+'</p>'+(e.note?'<p><b>Published evidence summary:</b> '+escapeHtml(e.note)+'</p>':'')+'<p>'+source(d.book,d.num)+'</p><div class="evidence-links">'+e.links.map(l=>'<p><a href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+' ↗</a></p>').join('')+'</div><p class="small">'+(e.checked?'Reference cross-checked in V13.4.':'Further entry-level source checking pending.')+' Linked publications are not an endorsement or scholarly approval of this application.</p></details>';
+ return '<details class="learn-more"><summary>Meaning, occasion & evidence</summary><p class="small"><b>When:</b> '+escapeHtml(d.note)+'</p>'+(e.note?'<p><b>Published evidence summary:</b> '+escapeHtml(e.note)+'</p>':'')+'<p>'+source(d.book,d.num)+'</p>'+proofHTML(d.book,d.num,d)+'<div class="evidence-links">'+e.links.map(l=>'<p><a href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+' ↗</a></p>').join('')+'</div><p class="small">'+(e.checked?'Reference cross-checked in V13.4.':'Further entry-level source checking pending.')+' Linked publications are not an endorsement or scholarly approval of this application.</p></details>';
 }
 function intentHTML(){return ''; }
 function filterIntent(tasks){return tasks;}
@@ -587,42 +596,59 @@ let v138Index=0,v138Snapshot=[],v138Trigger=null,v138Frame=0,v138Restore=-1;
 const v138Dialog=()=>$('#exploreViewer');
 const v138Scroll=()=>$('#exploreViewerScroll');
 function v138Update(){
- const sc=v138Scroll();if(!sc||!v138Dialog()?.open)return;
- const top=sc.getBoundingClientRect().top;
- let nearest=0,dist=Infinity;
- for(const slide of sc.querySelectorAll('[data-explore-slide]')){
-  const r=slide.getBoundingClientRect();
-  // If a long card spans the viewport, it remains the active item.
-  const delta=r.top<=top+4&&r.bottom>top+4?0:Math.abs(r.top-top);
-  if(delta<dist){dist=delta;nearest=Number(slide.dataset.exploreSlide)}
- }
- v138Index=nearest;
- $('#exploreViewerIndex').textContent=(nearest+1)+' / '+v138Snapshot.length;
- $('#explorePrev').disabled=nearest===0;$('#exploreNext').disabled=nearest===v138Snapshot.length-1;
+ $('#exploreViewerIndex').textContent=(v138Index+1)+' / '+v138Snapshot.length;
+ $('#explorePrev').disabled=v138Index===0;$('#exploreNext').disabled=v138Index===v138Snapshot.length-1;
 }
-function v138Jump(index,smooth=false){
- const sc=v138Scroll(),slide=sc?.querySelector('[data-explore-slide="'+index+'"]');
- if(!slide)return;
- const y=slide.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
- sc.scrollTo({top:y,behavior:smooth&&motionAllowed()?'smooth':'instant'});v138Index=index;
- $('#exploreViewerIndex').textContent=(index+1)+' / '+v138Snapshot.length;
- $('#explorePrev').disabled=index===0;$('#exploreNext').disabled=index===v138Snapshot.length-1;
+function v138Jump(index,animate=false){
+ const sc=v138Scroll(),item=v138Snapshot[index];if(!sc||!item)return;
+ v138Index=index;
+ sc.innerHTML=exploreDetail({item,index,total:v138Snapshot.length,escape:escapeHtml,source,learningHTML,getDua,prefs,proofHTML});
+ sc.scrollTop=0;v138Update();
+ if(animate&&motionAllowed())sc.firstElementChild?.classList.add('explore-item-enter');
 }
 function v138Open(index,trigger=null,items=v138Items){
  const dialog=v138Dialog(),sc=v138Scroll();
  if(!dialog||!sc||!items[index])return;
  v138Snapshot=[...items];v138Trigger=trigger||v138Trigger;
- sc.innerHTML=v138Snapshot.map((item,i)=>exploreDetail({item,index:i,total:v138Snapshot.length,escape:escapeHtml,source,learningHTML,getDua,prefs})).join('');
+ v139ResetGesture();
  document.body.classList.add('explore-viewing');
  if(!dialog.open)dialog.showModal();
  v138Jump(index);$('#exploreClose').focus({preventScroll:true});
- requestAnimationFrame(()=>{if(dialog.open)v138Jump(index)});
+ 
 }
 function v138Close(){
  const dialog=v138Dialog();if(dialog?.open)dialog.close();
  document.body.classList.remove('explore-viewing');
 }
-v138Scroll()?.addEventListener('scroll',()=>{if(!v138Frame)v138Frame=requestAnimationFrame(()=>{v138Frame=0;v138Update()})},{passive:true});
+// One gesture advances one card. Long content scrolls normally first.
+// A wheel burst that starts inside a long card cannot advance at its end.
+let v139At=-Infinity,v139Mode='',v139Amount=0,v139Dir=0,v139Touch=null;
+function v139ResetGesture(){v139At=-Infinity;v139Mode='';v139Amount=0;v139Touch=null}
+function v139Boundary(sc,dir){return dir>0?sc.scrollTop+sc.clientHeight>=sc.scrollHeight-3:sc.scrollTop<=3}
+function v139Step(dir){const next=v138Index+dir;if(next>=0&&next<v138Snapshot.length)v138Jump(next,true)}
+const v139Surface=v138Scroll();
+v139Surface?.addEventListener('wheel',e=>{
+ if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
+ const dir=Math.sign(e.deltaY),now=performance.now();
+ if(now-v139At>240){v139Mode=v139Boundary(v139Surface,dir)?'advance':'read';v139Amount=0;v139Dir=dir}
+ v139At=now;
+ if(v139Mode==='read')return;
+ e.preventDefault();
+ if(v139Mode==='used'||dir!==v139Dir)return;
+ v139Amount+=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?v139Surface.clientHeight:1);
+ if(v139Amount>=28){v139Mode='used';v139Step(dir)}
+},{passive:false});
+v139Surface?.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||e.target.closest('button,a,summary,input,select')){v139Touch=null;return}
+ const t=e.touches[0];v139Touch={x:t.clientX,y:t.clientY,top:v139Boundary(v139Surface,-1),bottom:v139Boundary(v139Surface,1)};
+},{passive:true});
+v139Surface?.addEventListener('touchcancel',()=>v139Touch=null,{passive:true});
+v139Surface?.addEventListener('touchend',e=>{
+ const t=v139Touch;v139Touch=null;if(!t)return;
+ const p=e.changedTouches[0],dy=p.clientY-t.y,dx=p.clientX-t.x;
+ if(Math.abs(dy)<45||Math.abs(dy)<Math.abs(dx)*1.3)return;
+ if(dy<0&&t.bottom)v139Step(1);else if(dy>0&&t.top)v139Step(-1);
+},{passive:true});
 v138Dialog()?.addEventListener('close',()=>{
  // Do not clear the underlying grid, its seed, search, or scroll position.
  if(!v138Dialog().open)document.body.classList.remove('explore-viewing');
@@ -630,8 +656,8 @@ v138Dialog()?.addEventListener('close',()=>{
 });
 v138Dialog()?.addEventListener('keydown',e=>{
  if(e.target.closest('button,a,summary,input'))return;
- if(e.key==='ArrowDown'&&e.altKey){e.preventDefault();v138Jump(Math.min(v138Snapshot.length-1,v138Index+1),true)}
- if(e.key==='ArrowUp'&&e.altKey){e.preventDefault();v138Jump(Math.max(0,v138Index-1),true)}
+ if(e.key==='ArrowDown'&&(e.altKey||v139Boundary(v138Scroll(),1))){e.preventDefault();v138Jump(Math.min(v138Snapshot.length-1,v138Index+1),true)}
+ if(e.key==='ArrowUp'&&(e.altKey||v139Boundary(v138Scroll(),-1))){e.preventDefault();v138Jump(Math.max(0,v138Index-1),true)}
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-explore-index],[data-explore-reader],#exploreClose,#explorePrev,#exploreNext');if(!b)return;
@@ -650,4 +676,33 @@ const v138CloseReader=closeReader;closeReader=function(){
  if(restore>=0&&page==='Explore')v138Open(restore,v138Trigger,v138Snapshot);
 };
 
+// Stable main-page routes and browser history. Existing internal route keys
+// and prayer state remain unchanged. Reading overlays retain their own Back.
+const navRoutes={Today:'home',Explore:'explore',Duas:'duas',Saved:'saved',Settings:'settings',Salah:'prayer-guide',Calendar:'calendar'};
+const navPages=Object.fromEntries(Object.entries(navRoutes).map(([k,v])=>[v,k]));
+const routePage=()=>navPages[location.hash.slice(1)]||'Today';
+let navCurrent=null,navRestoring=false,navScroll={};
+page=routePage();
+const v139Render=render;
+render=function(){
+ const previous=navCurrent,changed=previous!==page;
+ if(changed&&previous)navScroll[previous]=window.scrollY;
+ v139Render();
+ if(changed){
+  const hash='#'+(navRoutes[page]||'home');
+  if(location.hash!==hash){if(previous&&!navRestoring)history.pushState(null,'',hash);else history.replaceState(null,'',hash)}
+  navCurrent=page;
+  const active=$('#nav button[aria-current="page"]');if(active&&motionAllowed())active.classList.add('nav-arrive');
+ }
+ const label=$('#routeLabel');if(label)label.textContent=page==='Today'?'Home':page==='Salah'?'Prayer guide':page;
+ const back=$('#routeBack');if(back)back.hidden=page==='Today';
+};
+window.addEventListener('popstate',()=>{
+ v138Restore=-1;
+ if(v138Dialog()?.open)v138Close();
+ if(!$('#reader').hidden)closeReader();
+ navRestoring=true;page=routePage();focusStage=null;
+ render();navRestoring=false;window.scrollTo(0,navScroll[page]||0);
+});
+$('#routeBack')?.addEventListener('click',()=>{page='Today';focusStage=null;render();window.scrollTo(0,0)});
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});

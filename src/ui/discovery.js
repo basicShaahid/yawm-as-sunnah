@@ -1,5 +1,6 @@
 // Standalone catalog and discovery UI. The calling app supplies the existing prayer model,
 // recitation database, and reader. No new religious timing rules are inferred here.
+import {categoryIcon} from './category-icons.js';
 import {orderedTeachings} from '../data/hadith.js';
 
 const definitions=[
@@ -36,7 +37,7 @@ export function categories(db){
  return groups;
 }
 const textMatch=(q,normalize,parts)=>!q||normalize(parts.join(' ')).includes(normalize(q).trim());
-const glyphs=['☀','☾','◇','✧','◉','✦'];
+
 export function libraryBody({db,selected,query,escape,normalize,refs}){
  const groups=categories(db),g=groups.find(g=>g.title===selected);
  const match=d=>textMatch(query,normalize,[d.title,d.arab,d.latin,d.translation,d.note,d.cat,refs[d.book],d.num,...groups.filter(g=>g.items.includes(d)).map(g=>g.title)]);
@@ -45,7 +46,7 @@ export function libraryBody({db,selected,query,escape,normalize,refs}){
   const items=(g?g.items:db).filter(match);
   return '<div class="catalog-subhead">'+(g?'<button class="secondary" data-v135-category="">‹ All categories</button>':'')+'<h2>'+escape(g?.title||'Search results')+'</h2><span class="small">'+items.length+' entries</span></div><div class="catalog-entries">'+(items.map(card).join('')||'<p class="small">No matching duas.</p>')+'</div>';
  }
- return [...new Set(groups.map(g=>g.section))].map(section=>'<section class="catalog-section"><h2>'+escape(section)+'</h2><div class="catalog-grid">'+groups.filter(g=>g.section===section).map((g,i)=>'<button type="button" class="catalog-category" data-v135-category="'+escape(g.title)+'"><span class="catalog-glyph" aria-hidden="true">'+glyphs[i%glyphs.length]+'</span><strong>'+escape(g.title)+'</strong><span class="small">'+g.items.length+' recitations</span><span class="catalog-open">Open collection ›</span></button>').join('')+'</div></section>').join('');
+ return [...new Set(groups.map(g=>g.section))].map(section=>'<section class="catalog-section"><h2>'+escape(section)+'</h2><div class="catalog-grid">'+groups.filter(g=>g.section===section).map((g,i)=>'<button type="button" class="catalog-category" data-v135-category="'+escape(g.title)+'"><span class="catalog-glyph" aria-hidden="true">'+categoryIcon(g.title)+'</span><strong>'+escape(g.title)+'</strong><span class="small">'+g.items.length+' recitations</span><span class="catalog-open">Open collection ›</span></button>').join('')+'</div></section>').join('');
 }
 export function exploreItems({db,plans,actions,stage,query,normalize,refs,topicMap,seed=0}){
  const q=query.trim(),search=!!q;
@@ -83,7 +84,7 @@ export function exploreBody({items,escape,refs}){
 
 // Detail markup intentionally preserves the full text and occasion, rather
 // than extending the preview or inventing additional religious information.
-export function exploreDetail({item:x,index,total,escape:e,source,learningHTML,getDua,prefs}){
+export function exploreDetail({item:x,index,total,escape:e,source,learningHTML,getDua,prefs,proofHTML}){
  let body='',title='',tag='';
  if(x.type==='dua'){
   const d=x.d;title=d.title;tag=x.timed?'Relevant now · Dua & dhikr':'Dua & dhikr';
@@ -96,13 +97,13 @@ export function exploreDetail({item:x,index,total,escape:e,source,learningHTML,g
    '<button class="primary explore-read-btn" data-explore-reader="'+index+'">Open recitation reader ›</button>';
  }else if(x.type==='action'){
   const t=x.t;title=t.title;tag='Sunnah / worship guidance';
-  body='<p>'+e(t.desc)+'</p>'+(t.ref?'<div class="explore-source">'+source(...t.ref)+'</div>':'')+
-   (t.items.length?'<div class="explore-reading-label">Included recitations</div>'+t.items.map(getDua).filter(Boolean).map(d=>'<div class="explore-action-dua"><strong>'+e(d.title)+'</strong><div class="explore-full-arab" lang="ar" dir="rtl">'+e(d.arab)+'</div>'+(prefs.translit?'<p class="explore-latin">'+e(d.latin)+'</p>':'')+(prefs.translation?'<p>'+e(d.translation)+'</p>':'')+'<p class="small">'+e(d.note)+'</p>'+source(d.book,d.num)+'</div>').join('')+'<button class="primary explore-read-btn" data-explore-reader="'+index+'">Open guided reader ›</button>':'')+
+  body='<p>'+e(t.desc)+'</p>'+(t.ref?'<div class="explore-source">'+source(...t.ref)+proofHTML(...t.ref)+'</div>':'')+
+   (t.items.length?'<div class="explore-reading-label">Included recitations</div>'+t.items.map(getDua).filter(Boolean).map(d=>'<div class="explore-action-dua"><strong>'+e(d.title)+'</strong><div class="explore-full-arab" lang="ar" dir="rtl">'+e(d.arab)+'</div>'+(prefs.translit?'<p class="explore-latin">'+e(d.latin)+'</p>':'')+(prefs.translation?'<p>'+e(d.translation)+'</p>':'')+'<p class="small">'+e(d.note)+'</p>'+source(d.book,d.num)+proofHTML(d.book,d.num,d)+'</div>').join('')+'<button class="primary explore-read-btn" data-explore-reader="'+index+'">Open guided reader ›</button>':'')+
    (t.id==='quran-extra'?'<a href="https://quran.com/" target="_blank" rel="noopener noreferrer">Read the Qur’an ↗</a>':'');
  }else{
   const h=x.h;title=h.title;tag='Did you know? · Sahih hadith';
   body='<p>'+e(h.summary)+'</p><p class="small">Summary · Sahih al-Bukhari '+h.n+'</p>'+
-   '<div class="explore-hadith-actions"><button class="secondary" data-v135-hadith="'+h.n+'">Read Arabic hadith ›</button><a href="https://sunnah.com/bukhari:'+h.n+'" target="_blank" rel="noopener noreferrer">Full narration & translation ↗</a><div class="hadith-text" data-hadith-text="'+h.n+'" hidden></div></div>';
+   proofHTML('bukhari',String(h.n))+'<div class="explore-hadith-actions"><a href="https://sunnah.com/bukhari:'+h.n+'" target="_blank" rel="noopener noreferrer">Full narration & translation ↗</a><div class="hadith-text" data-hadith-text="'+h.n+'" hidden></div></div>';
  }
  return '<article class="explore-detail-card" data-explore-slide="'+index+'" aria-label="Item '+(index+1)+' of '+total+'"><div class="explore-detail-inner"><span class="tag">'+e(tag)+'</span><h2>'+e(title)+'</h2>'+body+'<p class="small explore-review">Source-linked content · Qualified scholarly review pending.</p></div></article>';
 }

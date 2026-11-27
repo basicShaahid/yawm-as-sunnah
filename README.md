@@ -166,3 +166,8 @@ Explore uses a finite, full-width vertical feed with native scrolling; items ope
 ## V13.8 — Explore grid and reading viewer
 
 Explore returns to compact three-column desktop and two-column mobile tiles. A native dialog opens at the selected item and offers vertical scrolling with gentle snap alignment, Previous/Next and a return to the unchanged grid. The viewer uses a snapshot of the current search/order, does not modify guided worship progress, and restores the selected item when returning from the recitation Reader. Long content remains freely scrollable. Hadith summaries, Arabic-on-demand and source links are unchanged. No religious data added or modified.
+
+
+## V13.9 — Navigation and embedded evidence
+
+Shared hash routes, browser Back/Forward, Home return, elevated floating dock, original SVG category icons, and single-item Explore gesture navigation. Long entries retain native scrolling. The local proof library includes 13 original Arabic narrations sourced from fawazahmed0/hadith-api v1 (repository Unlicense); Muslim source numbering is mapped separately from sequential dataset IDs. Existing Qur’anic excerpts are labeled as excerpts. Full English translations and third-party commentary are not copied; original links remain for verification. Independent scholarly approval is pending.

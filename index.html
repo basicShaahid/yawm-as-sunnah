@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./styles/settings.css">
 <link rel="stylesheet" href="./styles/experience.css">
 <link rel="stylesheet" href="./styles/explore.css">
+<link rel="stylesheet" href="./styles/navigation.css">
 </head>
 <body>
 <div class="welcome-splash" role="region" aria-label="Welcome to Yawm as-Sunnah"><div><img src="./favicon.svg" alt=""><p lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ</p><strong>Welcome to Yawm as-Sunnah</strong></div></div>
@@ -41,6 +42,7 @@
 </div>
 <button class="secondary" id="dismissReminder" aria-label="Dismiss prayer reminder">×</button>
 </aside>
+<div class="route-strip"><button type="button" id="routeBack" hidden>‹ Home</button><span id="routeLabel">Home</span></div>
 <main id="app">
 </main>
 <div class="footer">Development edition · Source-linked starter content, pending qualified scholarly review. Prayer times are estimates; confirm with your local mosque.</div>
@@ -53,7 +55,7 @@
 <div class="reader-inner" id="readerContent">
 </div>
 </div>
-<dialog id="exploreViewer" aria-label="Explore reading view"><div class="explore-viewer-top"><button type="button" class="secondary" id="exploreClose">‹ Explore</button><strong>Read & discover</strong><span id="exploreViewerIndex" class="small">1 / 1</span></div><div id="exploreViewerScroll" tabindex="0" aria-label="Scroll between Explore items"></div><div class="explore-viewer-bottom"><button type="button" class="secondary" id="explorePrev">‹ Previous</button><span>Swipe to read more</span><button type="button" class="secondary" id="exploreNext">Next ›</button></div></dialog>
+<dialog id="exploreViewer" aria-label="Explore reading view"><div class="explore-viewer-top"><button type="button" class="secondary" id="exploreClose">‹ Explore</button><strong>Read & discover</strong><span id="exploreViewerIndex" class="small">1 / 1</span></div><div id="exploreViewerScroll" tabindex="0" aria-label="Read the current Explore item"></div><div class="explore-viewer-bottom"><button type="button" class="secondary" id="explorePrev">‹ Previous</button><span>Swipe at the end</span><button type="button" class="secondary" id="exploreNext">Next ›</button></div></dialog>
 <script src="./src/ui/welcome.js"></script>
 <script type="module" src="./src/app.js">
 </script>
