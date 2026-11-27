@@ -1,4 +1,4 @@
-const CACHE='yawm-sunnah-v12.2';const ASSETS=['./','./index.html','./manifest.json','./icon.svg','./favicon.svg?v=12.1','./icon-192.png','./icon-512.png'];
+const CACHE='yawm-sunnah-v13';const ASSETS=['./','./index.html','./manifest.json','./icon.svg','./favicon.svg?v=12.1','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('yawm-sunnah-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith((async()=>{const cache=await caches.open(CACHE);try{const r=await fetch(e.request);if(r.ok&&(e.request.mode==='navigate'||ASSETS.some(a=>new URL(a,self.registration.scope).href===e.request.url)))await cache.put(e.request,r.clone());return r;}catch{return (await cache.match(e.request))||(e.request.mode==='navigate'?await cache.match('./index.html'):null)||Response.error();}})());});

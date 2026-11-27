@@ -184,6 +184,69 @@ html.v12-snap .v12-today .worship-feed .feed-heading,html.v12-snap .v12-today .w
 html.v12-snap .v12-today .worship-feed .dua-inline.yas122-tall{scroll-snap-align:none;scale:1}
 @media(max-height:480px){html.v12-snap{scroll-snap-type:none}html.v12-snap .v12-today .worship-feed .dua-inline{min-height:0;scale:1}}
 @media(prefers-reduced-motion:reduce){body .task button.start-reader,body .task button.start-reader::after{animation:none!important}html.v12-snap{scroll-snap-type:none}html.v12-snap .v12-today .worship-feed .dua-inline{scale:1;transition:none!important}}
+
+/* V13 — calm, task-first worship companion */
+.y13-home,.y13-explore{max-width:760px;margin:auto}
+.y13-home{display:grid;gap:14px}
+.y13-welcome{background:var(--hero);color:#fffdf7;border-radius:20px;padding:clamp(20px,4vw,34px)}
+.y13-welcome h1{font:normal clamp(26px,5vw,37px)/1.24 Georgia,serif;margin:7px 0 8px}
+.y13-welcome .y13-arabic{color:#edcf83;font-size:23px;line-height:1.5;margin:0}
+.y13-welcome p{margin:8px 0;color:#d6e6dc;font-size:15px}
+.y13-time{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#edcf83;margin-bottom:17px}
+.y13-time b{font-size:20px;color:#fffdf7;font-variant-numeric:tabular-nums}
+.y13-time .live-dot{background:#ff5961;box-shadow:0 0 0 3px #ff596130}
+.lab-active .y13-time .live-dot{background:#edcf83;box-shadow:none}
+.y13-choices{display:grid;gap:12px}
+.y13-choice{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px}
+.y13-choice.is-first{border-color:#bda063}
+.y13-choice h2{font:700 22px/1.3 system-ui;margin:0}
+.y13-choice p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.y13-choice .eyebrow{letter-spacing:1px}
+.y13-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;border:1px solid #bda063;border-radius:12px;padding:12px 16px;background:#edcf83;color:#173b2e;text-align:left;font-size:17px;font-weight:750}
+.y13-btn:hover{background:#f7e1a9}
+.y13-btn.secondary{background:var(--soft);color:var(--ink);border-color:var(--line);font-size:16px}
+.y13-btn:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.y13-meter{display:block;height:7px;background:var(--line);border-radius:10px;overflow:hidden}
+.y13-meter i{display:block;height:100%;background:#b69a56;border-radius:10px;transition:width .18s ease}
+.y13-status{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.y13-extra,.y13-times{padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:16px}
+.y13-extra h2,.y13-times h2{font-size:21px}
+.y13-extra p,.y13-times p{font-size:14px;color:var(--muted);margin:8px 0 12px}
+.y13-extra .y13-btn+.y13-btn{margin-top:8px}
+.y13-timegrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
+.y13-timegrid>div{text-align:center;border:1px solid var(--line);border-radius:9px;padding:8px 2px;font-size:12px}
+.y13-timegrid>div strong{display:block;font-size:13px;margin-top:4px}
+.y13-timegrid>div.current{background:var(--soft);border-color:#bda063}
+.y13-foot{font-size:12px;color:var(--muted);margin:0 2px}
+.y13-quiet-link{display:block;text-align:center;border:0;background:none;color:var(--green);padding:10px;font-size:14px;font-weight:650;min-height:44px;width:100%}
+.y13-explore .page-title{margin-bottom:14px}
+.y13-filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
+.y13-filters button{font-size:13px;min-height:44px;padding:8px 12px}
+.y13-explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.y13-tile{display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0;min-height:155px;padding:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;text-align:left;overflow-wrap:anywhere}
+.y13-tile:nth-child(4n+1){background:var(--soft)}
+.y13-tile:hover{border-color:#bda063}
+.y13-tile .y13-symbol{font-size:25px;color:var(--green)}
+.y13-tile .tag{font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.y13-tile strong{font-size:15px;line-height:1.4}
+.y13-tile .small{font-size:11px;line-height:1.4}
+.y13-tile .y13-open{font-size:12px;color:var(--green);font-weight:750}
+.y13-explore-foot{margin:20px 0;display:grid;gap:8px}
+#reader.y13-guided .gr-progress{height:7px;display:block;background:#426353;border-radius:8px;overflow:hidden;margin-top:10px}
+#reader.y13-guided .gr-progress i{display:block;height:100%;background:#edcf83;border-radius:8px}
+#reader.y13-guided .gr-index{font-size:12px;line-height:1.45}
+#reader.y13-guided .gr-title{font-size:16px;font-weight:750}
+#reader.y13-guided .gr-nav button{min-height:49px;font-size:15px}
+#reader.y13-guided .gr-countnum{font-size:30px}
+#reader.y13-guided .gr-count-actions button{min-height:44px}
+#reader.y13-guided .gr-beadzone{background:#102d26}
+#reader.y13-guided .gr-hint{font-size:12px;line-height:1.45}
+#reader.y13-guided .gr-beadzone .gr-slidearrow{right:8px}
+body:not(.dark) #reader.y13-guided .gr-progress{background:#b9c7a6}
+body:not(.dark) #reader.y13-guided .gr-progress i{background:#937a36}
+body:not(.dark) #reader.y13-guided .gr-beadzone{background:#c4d3ad}
+@media(max-width:540px){.y13-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.y13-tile{min-height:145px;padding:11px}.y13-timegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.y13-welcome{padding:19px}.y13-choice{padding:15px}.y13-home{gap:12px}}
+@media(prefers-reduced-motion:reduce){.y13-meter i{transition:none}}
 </style></head><body><div class="shell"><header><div class="brand"><div class="mark" aria-hidden="true">☾</div><div><b>Yawm as-Sunnah</b><div class="eyebrow" style="letter-spacing:1.2px">A day following the Sunnah</div></div></div></header><aside id="prayerReminder" class="prayer-reminder" hidden><div role="status"><strong></strong><div class="reminder-body small"></div></div><button class="secondary" id="dismissReminder" aria-label="Dismiss prayer reminder">×</button></aside><main id="app"></main><div class="footer">Development edition · Source-linked starter content, pending qualified scholarly review. Prayer times are estimates; confirm with your local mosque.</div></div><nav class="nav" aria-label="Main navigation"><div class="nav-inner" id="nav"></div></nav><div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Dua reader" hidden><div class="reader-inner" id="readerContent"></div></div><script>
 'use strict';
 const $=s=>document.querySelector(s), escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -580,7 +643,7 @@ const v12Dashboard=dashboard;dashboard=function(s){const html=v12Dashboard(s);le
 const v12Inline=inlineDua;inlineDua=function(d,context){const raw=v12Inline(d,context);if(!d)return raw;return raw.replace('</div></article>',`<button class="quiet" data-v12-share="${escapeHtml(d.id)}">Share</button></div></article>`)};
 const v12Floating=document.createElement('aside');v12Floating.className='v12-float';v12Floating.hidden=true;v12Floating.setAttribute('aria-label','Current worship and reading position');document.body.append(v12Floating);let v12FloatKey='',v12LastY=0,v12ScrollRAF=0,v12SectionObserver=null;
 function v12Update(){let today=page==='Today',visible=today&&$('#reader').hidden&&!$('#idlePrompt')?.open;let bar=$('.feed-livebar'),feed=$('.worship-feed');let r=bar?.getBoundingClientRect();let active=visible&&feed&&r&&r.bottom<0; // Sticky bars may remain on screen: only create a fallback when actually offscreen.
- v12Floating.hidden=!active;if(active){let s=state(),reading=$('#live-reading')?.textContent||'Current worship',key=[s.stage,s.min,!!previewTime,reading].join('|');if(key!==v12FloatKey){v12FloatKey=key;v12Floating.classList.toggle('is-preview',!!previewTime);v12Floating.innerHTML=`<div><span class="live-dot"></span>${escapeHtml(periodLabel(s.stage,s))} · <span class="live-status">${previewTime?'Preview':'Live now'}</span> · ${escapeHtml(s.upcoming)} in ${duration(s.upcomingMin-s.min)}</div><button type="button" data-v12-now>Go to now</button><div class="v12-reading">${escapeHtml(reading)}</div><div class="v12-track"><i></i></div>`}v12Floating.querySelector('i').style.width=$('#reading-fill')?.style.width||'0%'}let y=window.scrollY,delta=y-v12LastY;if(!visible||innerWidth>700||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||y<150||delta<-7)document.body.classList.remove('v12-nav-hidden');else if(delta>12&&!labOpen&&!document.querySelector('.nav:focus-within'))document.body.classList.add('v12-nav-hidden');if(Math.abs(delta)>7)v12LastY=y;}
+ v12Floating.hidden=!active;if(active){let s=state(),reading=$('#live-reading')?.textContent||'Current worship',key=[s.stage,s.min,!!previewTime,reading].join('|');if(key!==v12FloatKey){v12FloatKey=key;v12Floating.classList.toggle('is-preview',!!previewTime);v12Floating.innerHTML=`<div><span class="live-dot"></span>${escapeHtml(periodLabel(s.stage,s))} · <span class="live-status">${previewTime?'Preview':'Live now'}</span> · ${escapeHtml(s.upcoming)} in ${duration(s.upcomingMin-s.min)}</div><button type="button" data-v12-now>Go to now</button><div class="v12-reading">${escapeHtml(reading)}</div><div class="v12-track"><i></i></div>`}v12Floating.querySelector('i').style.width=$('#reading-fill')?.style.width||'0%'}let y=window.scrollY,delta=y-v12LastY;if(!visible||!!$('.y13-home')||innerWidth>700||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||y<150||delta<-7)document.body.classList.remove('v12-nav-hidden');else if(delta>12&&!labOpen&&!document.querySelector('.nav:focus-within'))document.body.classList.add('v12-nav-hidden');if(Math.abs(delta)>7)v12LastY=y;}
 function v12Queue(){if(!v12ScrollRAF)v12ScrollRAF=requestAnimationFrame(()=>{v12ScrollRAF=0;v12Update()})}window.addEventListener('scroll',v12Queue,{passive:true});window.addEventListener('resize',v12Queue,{passive:true});
 function v12Mount(){document.body.classList.toggle('v12-today',page==='Today');document.body.classList.remove('v12-nav-hidden');document.documentElement.classList.toggle('v12-snap',page==='Today'&&prefs.v12Snap!==false&&!compactFeed&&prefs.visualEffects&&!matchMedia('(prefers-reduced-motion: reduce)').matches);v12SectionObserver?.disconnect();if(page==='Today'&&'IntersectionObserver'in window){v12SectionObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v12-arrived');if(!e.target.classList.contains('sky-visual'))v12SectionObserver.unobserve(e.target)}else if(e.target.classList.contains('sky-visual'))e.target.classList.remove('v12-arrived')}));document.querySelectorAll('.feed-heading,.sky-visual').forEach(h=>v12SectionObserver.observe(h))}document.querySelectorAll('.worship-feed .dua-inline').forEach(el=>{const d=db.find(d=>el.dataset.readingId?.endsWith('|'+d.id));if(d&&d.arab.length<75&&d.translation.length<100&&d.latin.length<100)el.classList.add('v12-short')});let bar=$('.feed-livebar');if(page==='Today'&&bar&&!bar.querySelector('[data-v12-now]')){let b=document.createElement('button');b.type='button';b.className='quiet v12-return';b.dataset.v12Now='';b.textContent='↑ Now';b.setAttribute('aria-label','Return to current worship and prayer overview');bar.append(b)}v12LastY=window.scrollY;v12Queue()}
 const v12Render=render;render=function(){v12Render();v12Mount()};const v12Clock=refreshClock;refreshClock=function(s){let old=$('#clock')?.textContent,oldProgress=$('.window-card .progress>div')?.style.width;v12Clock(s);let progress=$('.window-card .progress>div');if(progress&&oldProgress&&oldProgress!==progress.style.width&&prefs.visualEffects&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let target=progress.style.width;progress.style.width=oldProgress;void progress.offsetWidth;progress.style.width=target}let c=$('#clock');if(c&&old!==c.textContent){c.classList.remove('v12-tick');void c.offsetWidth;c.classList.add('v12-tick')}v12Queue()};
@@ -622,6 +685,127 @@ function yas122Mount(){
 const yas122Render=render;render=function(){yas122Render();yas122Mount()};
 window.addEventListener('resize',yas122Queue,{passive:true});
 window.visualViewport?.addEventListener('resize',yas122Queue,{passive:true});
+
+
+/* V13 — session-only progress, distinct from prayer completion or acceptance of worship.
+   Use the existing source-linked collections; no new timings or prescribed counts. */
+let y13Live={},y13Test={},y13Active=null,y13Filter='All',y13HomePlans=[];
+try{let saved=JSON.parse(sessionStorage.getItem('yas-v13-session')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))y13Live=saved}catch{}
+function y13Save(){if(!previewTime)try{sessionStorage.setItem('yas-v13-session',JSON.stringify(y13Live))}catch{}}
+function y13Plans(s){
+ if(!s.t.valid)return [];
+ const tasks=periodTasks(s.stage,s),out=[];
+ function add(id,title,desc,items,key,conditional=false,kind='Remembrance'){
+   const ids=[...new Set(items)].filter(id=>db.some(d=>d.id===id));if(ids.length)out.push({id,title,desc,ids,key:key+'|'+ids.join(','),conditional,kind});
+ }
+ const p=s.current||(['Tahajjud','Night worship'].includes(s.stage)?'Isha':null);
+ if(p){let t=tasks.find(t=>t.id===p+'-post');if(t)add('post','After '+p+' Salah','Recite after actually completing '+p+'. If you have not prayed, prioritise Salah first.',[...t.items,...(p==='Fajr'?(tasks.find(x=>x.id==='fajr-provision')?.items||[]):[])],(p==='Isha'?s.nightKey:s.date)+'|post-'+p,p!==s.current,'Post-Salah dhikr & duas');}
+ for(const id of ['morning','evening']){let t=tasks.find(t=>t.id===id);if(t)add(id,t.title,t.desc,t.items,s.date+'|'+id,false,'Time-specific adhkar')}
+ if(['Isha','Tahajjud','Night worship'].includes(s.stage)){
+   if(s.stage!=='Isha'){let t=tasks.find(t=>t.id==='night-wake');if(t)add('wake','Dua upon waking','Only if you have just woken from sleep.',t.items,s.nightKey+'|wake',true,'Night-time remembrance')}
+   let w=tasks.find(t=>t.id==='after-witr');if(w)add('witr','After Witr','Only after actually completing Witr. Do not repeat Witr if already prayed tonight.',w.items,s.nightKey+'|after-witr',true,'Occasion-specific remembrance');
+   const bt=periodTasks('Bedtime',s).filter(t=>['sleep','ayatkursi','threequls','sleep-final'].includes(t.id));
+   add('bedtime','Bedtime adhkar','Only when you are preparing to sleep. Follow each recitation’s instructions.',bt.flatMap(t=>t.items),s.nightKey+'|bedtime',true,'Occasion-specific remembrance');
+ }
+ return out;
+}
+function y13Record(plan){let bag=previewTime?y13Test:y13Live;let r=bag[plan.key];if(!r||!Array.isArray(r.done)||!r.counts||typeof r.counts!=='object')r=bag[plan.key]={done:[],counts:{},started:false};return r}
+function y13Stats(plan,r=y13Record(plan)){const finished=plan.ids.filter(id=>r.done.includes(id)).length;return {finished,left:plan.ids.length-finished,total:plan.ids.length}}
+function y13Meter(n,total){return '<span class="y13-meter" role="progressbar" aria-label="Recitation collection progress" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'"><i style="width:'+Math.round(100*n/Math.max(1,total))+'%"></i></span>'}
+function y13Choice(plan,first=false){
+ const r=y13Record(plan),v=y13Stats(plan,r),complete=v.left===0;
+ const button=complete?'Review collection':r.started?'Resume reciting':plan.id==='post'?'I have prayed — start dhikr':plan.id==='witr'?'I have prayed Witr — start':plan.id==='bedtime'?'I am preparing for sleep — start':plan.id==='wake'?'I have woken up — start':'Start '+plan.title.toLowerCase();
+ return '<article class="y13-choice '+(first&&!complete?'is-first':'')+'"><div class="eyebrow">'+escapeHtml(plan.kind)+'</div><h2>'+escapeHtml(plan.title)+'</h2><p>'+escapeHtml(plan.desc)+'</p><div class="y13-status"><span>'+ (complete?'Collection reviewed':v.finished+' of '+v.total+' recitations')+'</span><span>'+v.left+' remaining</span></div>'+y13Meter(v.finished,v.total)+'<button class="y13-btn '+(first&&!complete?'':'secondary')+'" data-y13-start="'+plan.id+'">'+escapeHtml(button)+' <span aria-hidden="true">›</span></button></article>';
+}
+function y13Home(s){
+ focusStage=null;displayedGuide=null;visibleTasks=[];sectionScope='Today|'+s.stage;
+ const plans=y13HomePlans=y13Plans(s);
+ const core=plans.filter(p=>!p.conditional),occasion=plans.filter(p=>p.conditional);
+ const allDone=core.length>0&&core.every(p=>y13Stats(p).left===0);
+ const next=core.find(p=>y13Stats(p).left>0),started=core.some(p=>y13Record(p).started);
+ const prayer=core.find(p=>p.id==='post');
+ const intro=!s.t.valid?'Set your local prayer times to begin.':allDone?'Alhamdulillah. You have reached the end of your selected time-specific collections.':next&&started?'Continue with '+next.title.toLowerCase()+'.':prayer?'We will guide you through the dhikr and duas after '+(s.stage==='Dhuhr'&&s.weekday==='Friday'?'Jumuʿah / Dhuhr':s.stage)+'.':next?'We will guide you through '+next.title.toLowerCase()+'.':['Tahajjud','Night worship'].includes(s.stage)?'It is night-time. Choose the remembrance appropriate to your situation below.':'Take a moment to remember Allah. Choose an optional practice below.';
+ const clockLabel=s.t.valid?(escapeHtml(periodLabel(s.stage,s))+' · '+(previewTime?'Preview time':'Live now')):'Prayer times unavailable';
+ const choices=core.length?'<div class="y13-choices" id="period-guide">'+[...core].sort((a,b)=>Number(y13Stats(a).left===0)-Number(y13Stats(b).left===0)).map((p,i)=>y13Choice(p,i===0)).join('')+'</div>':'';
+ const conditional=occasion.length?'<section class="y13-choices"><h2>When applicable</h2>'+occasion.map(p=>y13Choice(p)).join('')+'</section>':'';
+ const extra='<section class="y13-extra"><h2>'+(allDone?'Continue with optional worship':'More worship')+'</h2><p>'+(allDone?'Your selected collections are complete for this session. If you wish, explore more duas and Sunnah actions. There is no requirement to continue.':'Explore additional duas and Sunnah actions whenever appropriate. Prioritise the prescribed prayer.')+'</p><button class="y13-btn secondary" data-y13-explore="All">Explore duas &amp; Sunnah <span aria-hidden="true">›</span></button><button class="y13-btn secondary" data-y13-explore="Sunnah actions">See Sunnah actions <span aria-hidden="true">›</span></button></section>';
+ const times=s.t.valid?'<section class="y13-times" id="day-overview"><h2>Today’s prayer times</h2><p id="y13Next">'+escapeHtml(s.upcoming)+' at '+fmt(s.upcomingMin)+' · '+duration(s.upcomingMin-s.min)+' remaining</p><div class="y13-timegrid">'+['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(p=>'<div class="'+(p===s.stage?'current':'')+'">'+p+'<strong>'+fmt(s.t[p])+'</strong></div>').join('')+'</div><button class="y13-quiet-link" data-nav="Salah">View prayer and Sunnah guidance</button></section>':'<button class="y13-btn" data-nav="Settings">Set local prayer times ›</button>';
+ return '<div class="y13-home"><section class="y13-welcome"><div class="y13-time"><span><span class="live-dot"></span><span id="y13Live">'+clockLabel+'</span></span><b id="clock">'+clock(s.min)+'</b></div><p class="y13-arabic" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</p><h1>Assalamu alaykum</h1><p>'+escapeHtml(intro)+'</p><p class="small">'+escapeHtml(prefs.city)+' · '+escapeHtml(s.weekday)+' · '+escapeHtml(s.hijriDate)+'</p></section>'+choices+conditional+extra+times+'<p class="y13-foot">Prayer times are estimates. Adhkar timing details differ among scholars. This is an optional reading guide, not a measure of faith. Source-linked content; scholarly review pending. Progress is private to this browser tab.</p></div>';
+}
+dashboard=y13Home;
+// Reader uses the existing slide-down tasbih and swipe navigation. No progress is inferred from scroll position.
+const y13Counts=activeCounts;activeCounts=function(){return y13Active?y13Active.record.counts:y13Counts()};
+const y13CountKey=countKey;countKey=function(d){return y13Active?y13Active.plan.key+'|'+d.id:y13CountKey(d)};
+function y13Mark(d,yes){if(!y13Active||!d)return;let r=y13Active.record;if(yes&&!r.done.includes(d.id))r.done.push(d.id);if(!yes)r.done=r.done.filter(id=>id!==d.id);y13Save()}
+function y13ConfirmCurrent(){let d=grCurrent();if(!y13Active||!d)return;if(!d.n||prefs.readerCounter==='hidden'||grCount()>=d.n)y13Mark(d,true)}
+function y13ReaderProgress(){
+ if(!y13Active||!readerState)return;const v=y13Stats(y13Active.plan,y13Active.record),d=grCurrent(),n=grCount(),last=readerState.index===readerState.items.length-1;
+ let ix=$('.gr-index'),meter=$('.gr-progress'),btn=$('#grNext');
+ if(ix)ix.textContent=(readerState.index+1)+' of '+v.total+' · '+v.left+' remaining in collection';
+ if(meter){meter.removeAttribute('aria-hidden');meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Collection progress');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(v.total));meter.setAttribute('aria-valuenow',String(v.finished));meter.innerHTML='<i style="width:'+100*v.finished/Math.max(1,v.total)+'%"></i>'}
+ if(btn)btn.textContent=d?.n&&prefs.readerCounter!=='hidden'&&n<d.n?(last?'Finish for now':'Skip for now ›'):(last?'Finish collection':'Next recitation ›');
+ if(d?.n&&prefs.readerCounter!=='hidden'){let hint=$('.gr-hint');if(hint)hint.textContent=n>=d.n?'Count reached · continue when ready':(d.n-n)+' remaining · '+(prefs.readerCounter==='tap'?'Tap to count':'Slide bead down · slide up to undo')}
+}
+const y13Draw=drawReader;drawReader=function(){y13Draw();y13ReaderProgress()};
+const y13UpdateCount=grUpdateCount;grUpdateCount=function(delta,reset=false){let d=grCurrent();y13UpdateCount(delta,reset);if(y13Active&&d?.n&&prefs.readerCounter!=='hidden'){y13Mark(d,grCount()>=d.n);y13ReaderProgress()}};
+const y13Close=closeReader;closeReader=function(){let guided=!!y13Active;y13Close();y13Active=null;$('#reader').classList.remove('y13-guided');if(guided){y13Save();if(page==='Today'){render();window.scrollTo(0,0)}}};
+const y13Finish=grFinish;grFinish=function(){if(!y13Active)return y13Finish();y13ConfirmCurrent();closeReader()};
+const y13Move=grMove;grMove=function(dir){if(y13Active&&dir>0){y13ConfirmCurrent();if(readerState.index===readerState.items.length-1)return grFinish()}return y13Move(dir)};
+function y13Start(id){
+ const s=state(),plan=y13Plans(s).find(p=>p.id===id);
+ if(!plan){render();showStatus('The prayer period has changed. Choose the current remembrance.');return}
+ const record=y13Record(plan);record.started=true;y13Save();y13Active={plan,record};
+ $('#reader').classList.add('y13-guided');showReader(plan.ids,plan.key,plan.title,null);
+ if(!readerState){y13Active=null;$('#reader').classList.remove('y13-guided');return}
+ const first=plan.ids.findIndex(i=>!record.done.includes(i));if(first>0){readerState.index=first;drawReader()}
+}
+// Bead appearance and count cues: string of polished beads, still the original manual slide gesture.
+const y13Beads=grBeadSVG;grBeadSVG=function(n,max){
+ if(!y13Active)return y13Beads(n,max);
+ let count=Math.min(max,5),dots=Array.from({length:count},(_,i)=>{
+  const k=max<=5?count-i:n+3-i,filled=k>0&&k<=n,y=max<=5?55+(i-(count-1)/2)*23:9+i*23;
+  return '<ellipse cx="35" cy="'+y+'" rx="19" ry="9" fill="url(#'+(filled?'yas13gold':'yas13jade')+')" stroke="#bd9e58" stroke-width=".9"/><ellipse cx="30" cy="'+(y-3)+'" rx="7" ry="2" fill="#fff" opacity=".23"/>';
+ }).join('');
+ return '<svg viewBox="0 0 70 110" aria-hidden="true"><defs><radialGradient id="yas13gold" cx=".3" cy=".25" r=".8"><stop stop-color="#fff0ba"/><stop offset=".55" stop-color="#d8b771"/><stop offset="1" stop-color="#9c7738"/></radialGradient><radialGradient id="yas13jade" cx=".3" cy=".25" r=".8"><stop stop-color="#a1c6ad"/><stop offset=".55" stop-color="#497e68"/><stop offset="1" stop-color="#21483c"/></radialGradient></defs><path d="M35 -10V120" stroke="#b39753" stroke-width="2"/><g class="gr-track">'+dots+'</g><rect x="12" y="43" width="46" height="24" rx="12" stroke="#efd99e" stroke-width="1.4" fill="none" stroke-dasharray="3 3"/></svg>';
+};
+topicMap['Study & exams']=['knowledge','musaEase','guidance','steadfast','v12wisdom','v12reliance'];
+function y13Shuffle(list){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function y13Actions(s){
+ const tasks=s.t.valid?periodTasks(s.stage,s):[];
+ const allowed=tasks.filter(t=>t.id==='quran-extra'||t.id==='duha'||t.id==='duha-extra'||t.id==='night-prayer'||t.id==='witr'||t.id==='night-extra'||t.id.endsWith('-before')||t.id.endsWith('-after')||['asr-extra','dhuhr-extra','maghrib-extra','juwayriyah-extra'].includes(t.id));
+ if(s.friday)allowed.push(...fridayTasks(s).filter(t=>t.id!=='friday-ghusl'||s.weekday==='Friday'&&s.min<s.t.Dhuhr));
+ allowed.push(task('y13-food','Remember Allah before eating','When you are about to eat.','Situational',['food']),task('y13-home','Dua when leaving home','When leaving your home.','Situational',['leaveHome']),task('y13-mosque','Dua when entering the mosque','When entering the mosque.','Situational',['mosquein']));
+ return allowed.filter(t=>t.items.length||t.ref||t.id==='quran-extra');
+}
+function y13Explore(){
+ const s=state(),actions=y13Actions(s);
+ visibleTasks=actions;
+ const general=new Set(db.filter(d=>['Additional dua','Additional dhikr','Daily dhikr'].includes(d.cat)).map(d=>d.id));
+ for(const k of ['Anxiety','Sadness & hardship','Gratitude','Uncertainty','Forgiveness','Family','Provision','Health & protection','Patience & hope','Study & exams'])for(const id of topicMap[k]||[])general.add(id);
+ const chosen=y13Filter==='All'?[...general]:y13Filter==='Sunnah actions'?[]:topicMap[y13Filter]||[];
+ const ds=[...new Set(chosen)].map(getDua).filter(Boolean).map(d=>({type:'dua',d}));
+ const acts=(['All','Sunnah actions'].includes(y13Filter)?actions:[]).map(t=>({type:'action',t}));
+ const tiles=y13Shuffle([...ds,...acts]).map(x=>{
+ if(x.type==='action'){let t=x.t;return '<button class="y13-tile" data-task="'+escapeHtml(t.id)+'"><span class="tag">Sunnah / worship guidance</span><span class="y13-symbol" aria-hidden="true">◇</span><strong>'+escapeHtml(t.title)+'</strong><span class="small">'+escapeHtml(t.desc)+'</span><span class="y13-open">Read guidance ›</span></button>'}
+ let d=x.d,cat=d.cat==='Daily dhikr'?'Daily remembrance':'Dua & remembrance';
+ return '<button class="y13-tile" data-y13-dua="'+escapeHtml(d.id)+'"><span class="tag">'+cat+'</span><span class="y13-symbol" aria-hidden="true">✧</span><strong>'+escapeHtml(d.title)+'</strong><span class="small">'+escapeHtml(refs[d.book]+' '+d.num)+'</span><span class="y13-open">Read dua ›</span></button>';
+ }).join('');
+ const topics=['All','Sunnah actions','Study & exams','Anxiety','Sadness & hardship','Forgiveness','Gratitude','Uncertainty','Family','Provision','Health & protection','Patience & hope'];
+ return '<div class="y13-explore">'+heading('Explore','Discover duas and Sunnah actions. A fresh selection each visit; no new prescribed timing or count.')+'<div class="y13-filters" role="group" aria-label="Explore categories">'+topics.map(t=>'<button class="chip '+(y13Filter===t?'on':'')+'" aria-pressed="'+(y13Filter===t)+'" data-y13-filter="'+escapeHtml(t)+'">'+escapeHtml(t)+'</button>').join('')+'</div><div class="y13-explore-grid">'+(tiles||'<p>No entries in this collection.</p>')+'</div><div class="y13-explore-foot"><button class="y13-btn secondary" data-y13-filter="'+escapeHtml(y13Filter)+'">Shuffle again <span aria-hidden="true">↻</span></button><button class="y13-btn secondary" data-nav="Duas">Full dua library ›</button><button class="y13-btn secondary" data-nav="Salah">Prayer guides ›</button><button class="y13-btn secondary" data-nav="Calendar">Islamic calendar ›</button></div><p class="y13-foot">General duas, including study and exam selections, are not specific prescriptions for exams. Observe each action’s actual conditions. Scholarly review pending.</p></div>';
+}
+explore=y13Explore;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-y13-start],[data-y13-explore],[data-y13-filter],[data-y13-dua]');if(!b)return;
+ if(b.dataset.y13Start)y13Start(b.dataset.y13Start);
+ else if(b.dataset.y13Explore){y13Filter=b.dataset.y13Explore;page='Explore';render();window.scrollTo(0,0)}
+ else if(b.dataset.y13Filter){y13Filter=b.dataset.y13Filter;render();window.scrollTo(0,0)}
+ else if(b.dataset.y13Dua){let d=getDua(b.dataset.y13Dua);if(d)showReader([d.id],state().date+'|explore','Explore · '+d.title)}
+});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-nav="Explore"]');if(b)y13Filter='All'},true);
+const y13Render=render;render=function(){y13Render();document.documentElement.classList.remove('v12-snap');document.body.classList.remove('v12-nav-hidden')};
+const y13Clock=refreshClock;refreshClock=function(s){y13Clock(s);let n=$('#y13Next');if(n)n.textContent=s.upcoming+' at '+fmt(s.upcomingMin)+' · '+duration(s.upcomingMin-s.min)+' remaining'};
+const y13LabStart=labStart;labStart=function(date,min){if(!previewTime)y13Test={};y13LabStart(date,min)};
+settings=v12Settings;
 
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
