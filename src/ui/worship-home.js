@@ -26,8 +26,8 @@ const icons={
 function circle({n,main,plan,stage,stats,record,escape}){
   const extra=n===3,available=extra||!!plan,v=plan?stats(plan):null,r=plan?record(plan):null,complete=v&&v.left===0;
   const title=n===1?'Post-Salah dhikr & duas':n===2?(plan?plan.title:'Morning / evening adhkar'):'Additional Sunnah & duas';
-  const subtitle=n===1&&plan?(plan.conditional?'After Isha, if applicable':plan.title):'';
-  const cta=!available?'Not available now':extra?'Explore practices':complete?'Review':r.started?'Resume':n===1?'I have prayed · begin':'Begin adhkar';
+  const subtitle=n===1&&plan?(plan.conditional?'After Isha, if applicable':plan.title.replace(' Salah','')):'';
+  const cta=!available?'Not available now':extra?'Explore practices':complete?'Review':r.started?'Resume':n===1?'I have prayed — begin':'Begin adhkar';
   const action=extra?'data-y14-more="1"':plan?'data-y13-start="'+escape(plan.id)+'"':'disabled';
   // Ring progress reflects actual recorded recitations, not scroll position.
   const percent=v?Math.round(100*v.finished/Math.max(1,v.total)):0;

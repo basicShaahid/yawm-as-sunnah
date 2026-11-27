@@ -141,3 +141,8 @@ Native JavaScript ES modules are used with no bundler or build step. Serve throu
 - The same component and state are shared across both layouts; resizing does not reset prayer or recitation progress. Completed circles remain reviewable and have a text/checkmark cue alongside the gold finish.
 - Today’s prayer timetable is expanded by default and permanently positioned above the live clock, with six columns on desktop and three columns on mobile. Sunrise is a time boundary, not an additional obligatory prayer.
 - The service worker precaches both layout files. No change to source-linked religious content or calculation rules.
+
+
+## V13.4 — Accessibility and evidence improvements
+
+Home label, compact responsive circle layout, five shuffled Explore recommendations, larger guided tasbih with gesture/tap/keyboard input and count-gated navigation, no synthetic speech controls, independent Standard/Hanafi Asr calculation, sage light palette and reduced-motion-aware welcome animation. `src/data/evidence.js` contains individually cross-checked short summaries and published collection links. Quran.com links are provided for verse references; Life With Allah collection links are supplementary, not a claim of item-level validation for all entries. No qualified scholar has approved the app. A full independent scholarly audit remains necessary.

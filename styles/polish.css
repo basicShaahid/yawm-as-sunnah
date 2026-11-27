@@ -1,0 +1,25 @@
+/* V13.4 — readable sage-and-cream light mode, large manual tasbih, and brief entry animation. */
+body:not(.dark){--bg:#edf0df;--panel:#f4f5ea;--ink:#23392e;--muted:#506454;--line:#bacbb5;--green:#285e47;--soft:#dce8d5;--hero:#d1e4ce;--shadow:0 8px 24px #26452b12}
+body:not(.dark) .worship-circle.is-primary{background:#d4e7cf;color:#203a2e;border-color:#719678}
+body:not(.dark) .worship-circle.is-primary .circle-icon,body:not(.dark) .worship-circle.is-primary .circle-sub,body:not(.dark) .worship-circle.is-primary .circle-progress{color:#315c44}
+body:not(.dark) .worship-circle.is-primary .ring-track{stroke:#8ca88b}
+body:not(.dark) .worship-circle.is-primary .ring-fill{stroke:#947132}
+body:not(.dark) #reader.gesture-reader #readerContent{background:linear-gradient(150deg,#e3eddb,#f6f5eb);--ink:#23392e;--muted:#506454;--green:#285e47;--line:#bacbb5;--panel:#f4f5ea;--soft:#dce8d5}
+body:not(.dark) #reader.gesture-reader,body:not(.dark) .gr-top,body:not(.dark) .gr-bottom{background:#e3eddb;color:#23392e;border-color:#bacbb5}
+#reader.y13-guided .v134-count{grid-template-columns:minmax(0,1fr) minmax(110px,170px);gap:14px}
+#reader.y13-guided .v134-count.left{grid-template-columns:minmax(110px,170px) minmax(0,1fr)}
+#reader.y13-guided .v134-count .gr-beadzone{height:clamp(138px,22vh,186px);width:100%;border-radius:24px}
+#reader.y13-guided .v134-count .gr-beadzone svg{width:100%;height:100%;max-width:124px}
+#reader.y13-guided .v134-count .gr-countnum{font-size:clamp(30px,7vw,42px)}
+#reader.y13-guided .v134-count .gr-slidearrow{top:45%;right:9px}
+.v134-count-help{font-size:12px;line-height:1.45;color:#b7cbbf;margin:5px 0}
+body:not(.dark) .v134-count-help{color:#506454}
+#reader.y13-guided #grNext:disabled{opacity:.55;cursor:not-allowed}
+@media(max-height:600px){#reader.y13-guided .v134-count .gr-beadzone{height:112px}.v134-count-help{font-size:11px}}
+.evidence-links a{font-weight:650}
+.welcome-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#183e32;color:#f5e7bc;pointer-events:none;animation:v134-welcome .95s ease both}
+.welcome-splash>div{text-align:center;animation:v134-welcome-mark .72s ease both;padding:24px}
+.welcome-splash img{width:64px;height:64px}.welcome-splash p{font-size:22px;margin:12px 0}.welcome-splash strong{display:block;font:normal 29px Georgia,serif;color:#fffdf7}
+@keyframes v134-welcome{0%,64%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes v134-welcome-mark{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.welcome-splash{display:none}}
