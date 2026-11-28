@@ -171,3 +171,8 @@ Explore returns to compact three-column desktop and two-column mobile tiles. A n
 ## V13.9 — Navigation and embedded evidence
 
 Shared hash routes, browser Back/Forward, Home return, elevated floating dock, original SVG category icons, and single-item Explore gesture navigation. Long entries retain native scrolling. The local proof library includes 13 original Arabic narrations sourced from fawazahmed0/hadith-api v1 (repository Unlicense); Muslim source numbering is mapped separately from sequential dataset IDs. Existing Qur’anic excerpts are labeled as excerpts. Full English translations and third-party commentary are not copied; original links remain for verification. Independent scholarly approval is pending.
+
+
+## V14 — Progressive daily worship journey
+
+`src/domain/journey.js` is the pure timing/priority policy; `src/data/prayer-guide.js` holds referenced prayer content; `src/ui/journey.js` renders the progressive journey and pre-prayer study guide; `styles/journey.css` handles responsive layouts and motion. Fard is never gated by optional steps. Completion is self-reported, private to the tab, and preview-isolated. Existing recitation collections and settings are reused. Native ES modules avoid a simultaneous framework migration. The legacy app adapter still needs decomposition. Scholarly review and real-device tests remain pending.

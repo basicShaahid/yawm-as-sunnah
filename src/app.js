@@ -1,5 +1,7 @@
 
 'use strict';
+import {buildJourney,visibleJourney} from './domain/journey.js';
+import {journeyHome,prayerGuideHTML} from './ui/journey.js';
 import {localProof} from './data/proof-library.js';
 import {extendRecitations} from './data/extended-recitations.js';
 import {renderSettings} from './ui/settings.js';
@@ -698,11 +700,65 @@ render=function(){
  const back=$('#routeBack');if(back)back.hidden=page==='Today';
 };
 window.addEventListener('popstate',()=>{
- v138Restore=-1;
+ journeyClose();v138Restore=-1;
  if(v138Dialog()?.open)v138Close();
  if(!$('#reader').hidden)closeReader();
  navRestoring=true;page=routePage();focusStage=null;
  render();navRestoring=false;window.scrollTo(0,navScroll[page]||0);
 });
 $('#routeBack')?.addEventListener('click',()=>{page='Today';focusStage=null;render();window.scrollTo(0,0)});
+// Integrate pure scheduling with existing private session/preview stores.
+let journeyAnimationKey='',journeySelected=null;
+const journeyMark=key=>{const r=y13Record({key});return {done:r.done.includes('prayed'),skipped:r.skipped===true}};
+const journeyItems=s=>buildJourney(s,y13Plans(s),y13Stats,journeyMark);
+function journeyFind(id){return journeyItems(state()).find(x=>x.id===id)}
+function journeySet(item,skip=false){
+ const r=y13Record({key:item.key});
+ if(skip){if(!item.optional)return;r.skipped=true}else{r.done=['prayed'];r.skipped=false;r.started=true}
+ y13Save();
+}
+function journeyClose(){const dlg=$('#journeyGuide');if(dlg?.open)dlg.close();journeySelected=null}
+function journeyOpen(item){
+ if(!item?.guide)return;
+ journeySelected=item;$('#journeyGuideBody').innerHTML=prayerGuideHTML(item,{escape:escapeHtml,source,proofHTML,prefs});
+ const dlg=$('#journeyGuide');if(!dlg.open)dlg.showModal();$('#journeyGuideBody').scrollTop=0;
+ $('#journeyGuideClose').focus({preventScroll:true});
+}
+const oldJourneyDashboard=dashboard;
+dashboard=function(s){
+ if(y14View==='more')return oldJourneyDashboard(s);
+ focusStage=null;displayedGuide=null;visibleTasks=[];sectionScope='Today|'+s.stage;
+ const items=journeyItems(s),primary=visibleJourney(items).primary;
+ const key=s.stage+'|'+(primary?.id||'done')+'|'+!!previewTime,animate=key!==journeyAnimationKey&&motionAllowed();
+ journeyAnimationKey=key;
+ return journeyHome({s,items,escape:escapeHtml,periodLabel,fmt,clock,duration,preview:!!previewTime,animate});
+};
+$('#journeyGuide')?.addEventListener('close',()=>{journeySelected=null});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-journey-prayer],[data-journey-plan],[data-journey-done],[data-journey-skip],[data-journey-confirm],#journeyGuideClose');if(!b)return;
+ if(b.id==='journeyGuideClose'){journeyClose();return}
+ const id=b.dataset.journeyPrayer||b.dataset.journeyPlan||b.dataset.journeyDone||b.dataset.journeySkip||b.dataset.journeyConfirm;
+ const item=journeyFind(id);
+ // Never record a different prayer period from a stale dialog.
+ if(!item||(b.dataset.journeyConfirm&&journeySelected?.key!==item.key)){journeyClose();render();showStatus('The prayer period changed. Choose the current step.');return}
+ if(b.dataset.journeyPrayer){
+  if(item.id.endsWith('-after')&&!item.done&&!journeyItems(state()).find(x=>!x.optional)?.done&&!window.confirm('Have you actually completed the applicable obligatory prayer?'))return;
+  journeyOpen(item);return
+ }
+ if(b.dataset.journeyPlan){
+  if(['post','witr'].includes(item.plan.id)&&!item.done){
+   const related=journeyItems(state()).find(x=>item.plan.id==='post'?!x.optional:x.guide==='witr');
+   if(!related?.done){
+    if(!window.confirm(item.plan.id==='post'?'Have you completed the applicable obligatory prayer?':'Have you completed Witr?'))return;
+    if(related)journeySet(related);
+   }
+  }
+  if(item.plan.id==='bedtime'&&!window.confirm('Are you preparing to sleep?'))return;
+  if(item.plan.id==='wake'&&!window.confirm('Have you just woken from sleep?'))return;
+  y13Start(item.plan.id);return
+ }
+ if(b.dataset.journeySkip){journeySet(item,true);render();return}
+ if(b.dataset.journeyDone||b.dataset.journeyConfirm){if(!item.done)journeySet(item);journeyClose();render();window.scrollTo(0,0)}
+});
+
 let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
