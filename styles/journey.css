@@ -55,3 +55,30 @@ body:not(.dark) .orb-main{background:#a9c5a5;border-color:#719678;color:#172d21}
 
 /* Keep the orbit within the actual content width even on wide screens with side panels. */
 @media(min-width:860px){.journey-orbit{container-type:inline-size}.orb-companions .journey-orb{max-width:min(190px,23cqw)}.orb-primary-slot{max-width:min(295px,48cqw)}.orb-main{max-width:min(272px,48cqw)}}
+
+/* V14.2: independent availability pulse; no rapid flashing. */
+.journey-orb.orb-ready{border-color:#c3a663}
+.journey-orb.orb-ready::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #d8bc73;pointer-events:none;animation:orb-breathe 2.8s ease-in-out infinite;opacity:.8}
+@keyframes orb-breathe{0%,100%{opacity:.35;box-shadow:0 0 2px #d8bc7320}50%{opacity:.95;box-shadow:0 0 18px #d8bc7366}}
+.orb-waiting{opacity:.8}.orb-extra{border-style:dashed}
+@media(prefers-reduced-motion:reduce){.journey-orb.orb-ready::after{animation:none;opacity:.8}}
+.quiet-motion .journey-orb.orb-ready::after{animation:none;opacity:.8}
+.home-times-heading{flex-wrap:wrap;align-items:baseline}
+.home-location-label{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.location-status{margin:0;text-align:center}.location-status:empty{display:none}
+.location-setup h2{font-size:19px;margin:0 0 6px}.location-setup p{margin:0 0 10px}
+.location-actions{display:flex;gap:8px;flex-wrap:wrap}.location-actions button{min-height:44px;flex:1}
+.journey-orb{overflow:visible}.orb-copy{overflow-wrap:anywhere}.orb-copy strong{overflow-wrap:anywhere}
+@media(min-width:860px){
+ .journey-home.worship-home.y14-home{max-width:1010px;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:16px 24px;align-items:start}
+ .journey-home>.y14-greet,.journey-home>.home-timetable,.journey-home>.location-status,.journey-home>.y14-clockline,.journey-home>.y13-foot{grid-column:1/-1}
+ .journey-now,.journey-upcoming,.journey-home>.journey-fold:not(.journey-day){grid-column:1}
+ .journey-home>.journey-day{grid-column:2;grid-row:5/span 3;align-self:start}
+ .journey-orbit{min-height:290px}
+ .orb-companions{padding:0 5px}
+ .orb-copy strong{font-size:clamp(12px,2.4cqw,16px)}.orb-main .orb-copy strong{font-size:clamp(20px,4.8cqw,26px)}
+ .orb-description,.orb-link{font-size:clamp(10px,1.9cqw,12px)}
+}
+@media(max-width:859px){.journey-home.worship-home.y14-home{max-width:620px;padding:0 6px}.journey-orbit{max-width:410px}.orb-companions{gap:12px}.journey-section-heading{justify-content:center}.home-location-label{width:100%}}
+@media(max-width:380px){.orb-small .orb-copy{width:84%}.orb-small .orb-copy strong{font-size:12px}.orb-small .orb-description,.orb-small .orb-link{font-size:9px}}
+body:not(.dark) .orb-main.orb-complete{background:linear-gradient(145deg,#f3e1aa,#d4b36d);border-color:#bda063;color:#20372f}

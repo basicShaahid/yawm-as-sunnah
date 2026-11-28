@@ -52,6 +52,8 @@ export function buildJourney(s,plans,progress,mark){
  if(s.stage==='Duha')add('duha','Duha Salah','Voluntary · at least 2 rakʿahs','duha');
  return out;
 }
+/** A dependent practice remains visible, but must not pulse before its prerequisite. */
+export function journeyReady(item,items){if(!item||item.done||item.skipped||item.id==='extra')return false;const fard=items.find(x=>!x.optional);if(item.plan?.id==='post'||item.id.endsWith('-after'))return !!fard?.done;if(item.plan?.id==='witr')return items.some(x=>x.guide==='witr'&&x.done);return true;}
 /** Limit initial choices to three, always including unfinished fard. */
 export function visibleJourney(items){
  const remaining=items.filter(x=>!x.done&&!x.skipped),primary=remaining[0]||null,secondary=remaining.slice(1,3);

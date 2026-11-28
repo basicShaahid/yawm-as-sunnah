@@ -28,3 +28,6 @@ body .shell{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 @media(max-width:400px){body .nav{padding:0 7px calc(12px + env(safe-area-inset-bottom))}body .nav-inner{padding:5px 6px;gap:2px}body .nav button{min-height:55px;font-size:10px}.catalog-category{min-height:144px}}
 @media(prefers-reduced-motion:reduce){body .nav button.nav-arrive,.explore-item-enter{animation:none}}
 .quiet-motion .nav button.nav-arrive,.quiet-motion .explore-item-enter{animation:none}
+
+/* The bottom dock is the sole main navigation; dialog back controls remain. */
+.route-strip{display:none!important}

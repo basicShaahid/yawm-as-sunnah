@@ -1,6 +1,6 @@
 // Run with Node 22+: node --experimental-default-type=module tests/journey.test.mjs
 import assert from 'node:assert/strict';
-import {buildJourney,visibleJourney} from '../src/domain/journey.js';
+import {buildJourney,visibleJourney,journeyReady} from '../src/domain/journey.js';
 import {prayerGuides} from '../src/data/prayer-guide.js';
 import {prayerGuideHTML} from '../src/ui/journey.js';
 const plans=['post','morning','evening','witr','wake','bedtime'].map(id=>({id,key:id,title:id,kind:'Remembrance',ids:['x']}));
@@ -30,3 +30,13 @@ for(const stage of ['Tahajjud','Night worship','Isha']){
 assert.equal(items('Tahajjud').some(x=>x.id==='recite-witr'),false);
 assert.equal(buildJourney({...state('Fajr'),min:355,t:{valid:true,Sunrise:360}},plans,stats,()=>({}))[0].id,'Fajr-fard');
 assert.equal(buildJourney({...state('Sunrise')},plans,stats,()=>({})).some(x=>x.guide==='duha'),false);
+
+const active=buildJourney(state('Dhuhr'),plans,stats,()=>({}));
+assert.equal(journeyReady(active.find(x=>x.id==='Dhuhr-before'),active),true);
+assert.equal(journeyReady(active.find(x=>x.id==='Dhuhr-fard'),active),true);
+assert.equal(journeyReady(active.find(x=>x.id==='recite-post'),active),false);
+const prayed=buildJourney(state('Dhuhr'),plans,stats,k=>({done:k.endsWith('Dhuhr-fard')}));
+assert.equal(journeyReady(prayed.find(x=>x.id==='recite-post'),prayed),true);
+assert.equal(journeyReady(prayed.find(x=>x.id==='Dhuhr-after'),prayed),true);
+assert.equal(journeyReady(prayed.find(x=>x.id==='Dhuhr-fard'),prayed),false);
+assert.equal(journeyReady({id:'extra'},prayed),false);
