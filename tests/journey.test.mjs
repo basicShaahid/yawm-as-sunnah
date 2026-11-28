@@ -1,0 +1,24 @@
+// Run with Node 22+: node --experimental-default-type=module tests/journey.test.mjs
+import assert from 'node:assert/strict';
+import {buildJourney,visibleJourney} from '../src/domain/journey.js';
+import {prayerGuides} from '../src/data/prayer-guide.js';
+import {prayerGuideHTML} from '../src/ui/journey.js';
+const plans=['post','morning','evening','witr','wake','bedtime'].map(id=>({id,key:id,title:id,kind:'Remembrance',ids:['x']}));
+const state=stage=>({t:{valid:true},stage,current:['Fajr','Dhuhr','Asr','Maghrib','Isha'].includes(stage)?stage:null,date:'2026-11-29',nightKey:'2026-11-28',weekday:'Sunday'});
+const marks={},stats=()=>({left:1,total:1}),items=stage=>buildJourney(state(stage),plans,stats,k=>marks[k]||{});
+const expected={Fajr:'Fajr-before,Fajr-fard,recite-post,recite-morning',Dhuhr:'Dhuhr-before,Dhuhr-fard,recite-post,Dhuhr-after',Asr:'Asr-before,Asr-fard,recite-post,recite-evening',Maghrib:'Maghrib-before,Maghrib-fard,recite-post,Maghrib-after,recite-evening',Isha:'Isha-fard,recite-post,Isha-after'};
+for(const [stage,ids] of Object.entries(expected))assert.equal(items(stage).map(x=>x.id).join(),ids);
+marks['2026-11-29|journey|Fajr-before']={skipped:true};
+assert.equal(visibleJourney(items('Fajr')).primary.id,'Fajr-fard');
+marks['2026-11-29|journey|Fajr-fard']={done:true};
+assert.equal(visibleJourney(items('Fajr')).primary.id,'recite-post');
+assert.equal(items('Fajr').some(x=>x.id==='Fajr-before'),false);
+assert.equal(items('Tahajjud')[0].guide,'night');
+assert.equal(items('Duha')[0].guide,'duha');
+assert.equal(buildJourney({...state('Dhuhr'),weekday:'Friday'},plans,stats,()=>({})).some(x=>x.id==='Dhuhr-before'),false);
+for(const id of Object.keys(prayerGuides)){
+ const html=prayerGuideHTML({id,guide:id,kind:'Prayer'},{escape:String,source:(...x)=>x.join(' '),proofHTML:()=>'',prefs:{translit:true,translation:true}});
+ assert.ok(html.includes('When to pray'));
+ assert.ok(html.includes('التَّحِيَّاتُ'));
+}
+console.log('Journey tests passed');
