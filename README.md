@@ -176,3 +176,8 @@ Shared hash routes, browser Back/Forward, Home return, elevated floating dock, o
 ## V14 — Progressive daily worship journey
 
 `src/domain/journey.js` is the pure timing/priority policy; `src/data/prayer-guide.js` holds referenced prayer content; `src/ui/journey.js` renders the progressive journey and pre-prayer study guide; `styles/journey.css` handles responsive layouts and motion. Fard is never gated by optional steps. Completion is self-reported, private to the tab, and preview-isolated. Existing recitation collections and settings are reused. Native ES modules avoid a simultaneous framework migration. The legacy app adapter still needs decomposition. Scholarly review and real-device tests remain pending.
+
+
+## V14.1 — Chronological worship orbit
+
+Bedtime and waking collections are explicit occasion choices, never automatic recommendations. Witr remembrance follows confirmed Witr. Fajr and other obligatory prayers take priority near the end of their time (a 10-minute interface margin, not a fiqh deadline). Sunrise permits remembrance without suggesting ordinary voluntary Salah. The circular selector shows up to three choices with external confirmation controls, progress rings and gold completion. Tests cover the late-night regression.

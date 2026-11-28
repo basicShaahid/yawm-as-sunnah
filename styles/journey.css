@@ -26,3 +26,29 @@
 body:not(.dark) .journey-primary{background:#a9c5a5}body:not(.dark) .journey-primary .journey-open,body:not(.dark) .journey-primary .journey-kind,body:not(.dark) .journey-primary .journey-desc{color:#172d21}body:not(.dark) .journey-primary .journey-link,body:not(.dark) .journey-actions button+button{color:#193c2c}
 @media(max-width:560px){.journey-home{gap:11px}.journey-secondary .journey-open{flex-direction:column;align-items:flex-start;min-height:160px;padding:12px}.journey-secondary .journey-icon{flex:0 0 42px;height:42px;width:42px}.journey-secondary .journey-copy strong{font-size:16px}.journey-primary .journey-open{padding:17px 13px;gap:10px}.journey-primary .journey-icon{flex-basis:58px;height:58px}.journey-primary .journey-copy strong{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.journey-enter .journey-card{animation:none}.journey-icon{transition:none}}.quiet-motion .journey-enter .journey-card{animation:none}
+
+/* V14.1: an accessible orbit. Circular hit targets have a fixed aspect ratio;
+ * all separate actions live below the circle, never over the curved edges. */
+.journey-orbit{display:grid;gap:17px;align-items:center;justify-items:center;width:100%;max-width:850px;margin:6px auto 10px}
+.orb-primary-slot{display:grid;justify-items:center;gap:10px;min-width:0;width:100%}
+.orb-companions{display:flex;justify-content:center;align-items:center;gap:14px;width:100%;min-width:0}
+.journey-orb{position:relative;isolation:isolate;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0;box-shadow:var(--shadow);transition:transform .24s ease,border-color .24s ease}
+.orb-main{max-width:268px;background:#183e32;border-color:#c3a663;color:#fffdf4;box-shadow:0 9px 34px #0b211a40}
+.orb-small{max-width:177px;flex:1}
+.orb-ring{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;fill:none;transform:rotate(-90deg);z-index:-1}
+.orb-track{stroke:var(--line);stroke-width:.65}.orb-main .orb-track{stroke:#587866}.orb-fill{stroke:#c3a663;stroke-width:1.5;stroke-linecap:round}
+.orb-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:76%;text-align:center;min-width:0}
+.orb-icon{width:25px;height:25px;flex:none;color:var(--green)}.orb-main .orb-icon{width:37px;height:37px;color:#edcf83}
+.orb-copy strong{font-size:16px;line-height:1.2;overflow-wrap:break-word}.orb-main .orb-copy strong{font-size:26px}
+.orb-description{font-size:11px;line-height:1.3;color:var(--muted)}.orb-main .orb-description{color:#d0e1d5;font-size:13px}
+.orb-link{font-size:11px;color:var(--green);font-weight:750}.orb-main .orb-link{font-size:13px;color:#edcf83}
+.orb-complete{background:linear-gradient(145deg,#f3e1aa,#d4b36d);border-color:#bda063;color:#20372f}.orb-complete .orb-description,.orb-complete .orb-icon,.orb-complete .orb-link{color:#20372f}.orb-complete .orb-track,.orb-complete .orb-fill{stroke:#9c793b}
+.orb-actions{display:flex;gap:8px;width:100%;max-width:268px}.orb-actions button{flex:1;min-height:44px;font-size:13px;padding:8px}
+.orb-list-row{width:100%;background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px}.orb-list-row small{display:block;margin-top:4px;color:var(--muted)}.orb-row-complete{background:#ddc17d;color:#20372f}.orb-row-complete small{color:#20372f}
+.journey-upcoming{display:grid;gap:4px;text-align:center;padding:12px;color:var(--muted);font-size:12px}.journey-upcoming strong{color:var(--ink);font-size:15px}.journey-upcoming small{font-size:12px}
+.journey-enter .journey-orb{animation:journey-in .4s cubic-bezier(.2,.8,.2,1) both}.journey-enter .orb-small{animation-delay:.09s}.journey-enter .orb-small+button{animation-delay:.16s}
+@media(hover:hover){.journey-orb:hover{transform:scale(1.035);border-color:#bda063}}.journey-orb:active{transform:scale(.96)}.journey-orb:focus-visible{outline:3px solid #bda063;outline-offset:4px}
+body:not(.dark) .orb-main{background:#a9c5a5;border-color:#719678;color:#172d21}body:not(.dark) .orb-main .orb-description,body:not(.dark) .orb-main .orb-icon,body:not(.dark) .orb-main .orb-link{color:#234b34}
+@media(min-width:860px){.journey-orbit{grid-template-columns:minmax(0,1fr);position:relative;min-height:320px}.orb-primary-slot{max-width:295px;z-index:1}.orb-main{max-width:272px}.orb-companions{position:absolute;inset:0;justify-content:space-between;pointer-events:none;padding:0 10px}.orb-companions .journey-orb{pointer-events:auto;max-width:190px;flex:0 0 25%}.orb-companions:has(>button:only-child){justify-content:flex-end}}
+@media(max-width:480px){.journey-orbit{gap:14px;max-width:350px}.orb-main{max-width:236px}.orb-companions{gap:10px}.orb-small{max-width:153px}.orb-copy{width:80%;gap:4px}.orb-copy strong{font-size:13px}.orb-main .orb-copy strong{font-size:23px}.orb-description,.orb-link{font-size:10px}.orb-main .orb-description,.orb-main .orb-link{font-size:12px}.orb-icon{width:22px;height:22px}.orb-main .orb-icon{width:31px;height:31px}}
+@media(prefers-reduced-motion:reduce){.journey-enter .journey-orb{animation:none}.journey-orb{transition:none}}.quiet-motion .journey-enter .journey-orb{animation:none}.quiet-motion .journey-orb{transition:none;transform:none}

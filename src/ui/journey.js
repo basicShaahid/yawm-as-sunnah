@@ -1,20 +1,41 @@
 import {dailyOrder,visibleJourney} from '../domain/journey.js';
 import {prayerGuides,phrases,steps} from '../data/prayer-guide.js';
 // All timing and completion policy lives in the domain module, not markup.
-export function journeyHome({s,items,escape:e,periodLabel,fmt,clock,duration,preview,animate}){
+/** Circular selector: one large action, two supporting actions, no clipped text.
+ * Completion buttons sit outside the circles; native buttons support keyboard and touch.
+ */
+export function journeyHome({s,items,occasions=[],escape:e,periodLabel,fmt,clock,duration,preview,animate}){
  const {primary,secondary,more,review}=visibleJourney(items);
- const card=(x,large=false)=>{
-  const desc=x.done?'Completed':x.skipped?'Not now':x.remaining!==undefined?x.remaining+' recitations remaining':x.kind;
-  const action=x.plan?'data-journey-plan':'data-journey-prayer';
-  const glyph=x.plan?'<circle cx="12" cy="10" r="7" stroke-dasharray="1 3" stroke-width="3"/><path d="M12 17v5"/>':x.guide==='night'||x.guide==='witr'?'<path d="M15 2a10 10 0 1 0 7 15A10 10 0 0 1 15 2z"/>':'<path d="M4 22V9l8-7 8 7v13zM9 22v-8l3-3 3 3v8"/>';
-  return '<article class="journey-card '+(large?'journey-primary':'')+(x.done?' journey-complete':'')+'"><button type="button" class="journey-open" '+action+'="'+e(x.id)+'"><span class="journey-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+glyph+'</svg></span><span class="journey-copy"><span class="journey-kind">'+e(x.kind)+'</span><strong>'+e(x.title)+'</strong><span class="journey-desc">'+e(desc)+'</span><span class="journey-link">'+(x.plan?'Read & recite':'Learn how to pray')+' ›</span></span></button>'+
-  (large&&!x.done&&x.plan?'<div class="journey-progress"><i style="width:'+Math.round(100*(x.total-x.remaining)/Math.max(x.total,1))+'%"></i></div>':'')+
-  (large&&!x.done&&!x.plan?'<div class="journey-actions"><button type="button" data-journey-done="'+e(x.id)+'">I have prayed</button>'+(x.optional?'<button type="button" data-journey-skip="'+e(x.id)+'">Not now</button>':'')+'</div>':'')+'</article>';
+ const upcoming=Number.isFinite(s.upcomingMin)&&Number.isFinite(s.min)?duration(Math.max(0,s.upcomingMin-s.min)):'';
+ const isNight=['Night worship','Tahajjud'].includes(s.stage);
+ const glyphs={night:'<path d="M15 2a10 10 0 1 0 7 15A10 10 0 0 1 15 2z"/>',prayer:'<path d="M4 22V9l8-7 8 7v13zM9 22v-8l3-3 3 3v8"/>',dhikr:'<circle cx="12" cy="10" r="7" stroke-dasharray="1 3" stroke-width="3"/><path d="M12 17v5"/>',extra:'<path d="M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"/>'};
+ const circle=(x,large=false)=>{
+  const extra=x.id==='extra',action=extra?'data-y14-more="1"':(x.plan?'data-journey-plan':'data-journey-prayer')+'="'+e(x.id)+'"';
+  const glyph=extra?'extra':x.done?'complete':x.plan?'dhikr':['night','witr'].includes(x.guide)?'night':'prayer';
+  const icon=glyph==='complete'?'<path d="m4 12 5 5L20 6"/>':glyphs[glyph];
+  const desc=x.done?'Completed':x.skipped?'Not selected':x.remaining!==undefined?x.remaining+' remaining':x.kind;
+  const percent=x.done?100:x.plan?Math.round(100*(x.total-x.remaining)/Math.max(1,x.total)):0;
+  return '<button type="button" class="journey-orb '+(large?'orb-main':'orb-small')+(x.done?' orb-complete':'')+'" '+action+'><svg class="orb-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="orb-track"/>'+(percent?'<circle cx="50" cy="50" r="47" class="orb-fill" pathLength="100" stroke-dasharray="'+percent+' 100"/>':'')+'</svg><span class="orb-copy"><svg class="orb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><strong>'+e(x.title)+'</strong><span class="orb-description">'+e(desc)+'</span><span class="orb-link">'+(extra?'Explore ›':x.done?'Review ›':x.plan?'Read & recite ›':'Learn & pray ›')+'</span></span></button>';
  };
- const period=s.t.valid?periodLabel(s.stage,s):'Set local prayer times';
- const intro=!s.t.valid?'Set your location to begin.':primary?'Begin with the worship appropriate to this time.':'Alhamdulillah. Review this period or continue with optional remembrance.';
+ const extra={id:'extra',title:'Additional Sunnah & duas',kind:'Optional remembrance'};
+ const focus=primary||extra;
+ const companions=secondary.slice();
+ // Keep a completed step visible in gold when room permits, without hiding active choices.
+ for(const x of review.filter(x=>x.done).slice().reverse()){if(companions.length>=2)break;companions.push(x)}
+ if(companions.length<2&&focus!==extra)companions.push(extra);
+ const companionIds=new Set(companions.map(x=>x.id));
+ const reviews=review.filter(x=>!companionIds.has(x.id));
+ const actions=primary&&!primary.plan&&!primary.done?'<div class="orb-actions"><button type="button" class="primary" data-journey-done="'+e(primary.id)+'">I have prayed</button>'+(primary.optional?'<button type="button" class="secondary" data-journey-skip="'+e(primary.id)+'">Not now</button>':'')+'</div>':'';
+ const row=x=>'<button type="button" class="orb-list-row '+(x.done?'orb-row-complete':'')+'" '+(x.plan?'data-journey-plan':'data-journey-prayer')+'="'+e(x.id)+'"><span><strong>'+e(x.title)+'</strong><small>'+e(x.done?'Completed':x.skipped?'Not selected':x.kind)+'</small></span><span aria-hidden="true">›</span></button>';
  const times=s.t.valid?'<section class="home-timetable" aria-label="Today’s prayer times"><div class="home-times-heading"><h2>Today’s prayer times</h2><button class="home-times-link" data-nav="Salah">Prayer guide ›</button></div><div class="home-times-grid">'+['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(p=>'<div class="home-time '+(s.stage===p?'current':'')+'"><span>'+p+'</span><strong>'+fmt(s.t[p])+'</strong></div>').join('')+'</div></section>':'<button class="primary" data-nav="Settings">Set prayer times</button>';
- return '<div class="journey-home worship-home y14-home"><section class="y14-greet"><p class="y14-salam" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</p><h1>Welcome to Yawm as-Sunnah</h1><p>'+e(intro)+'</p></section>'+times+'<div class="y14-clockline"><span><span class="live-dot"></span>'+e(period)+(preview?' · Preview':' · Now')+'</span><b id="clock">'+clock(s.min)+'</b></div><section class="journey-now '+(animate?'journey-enter':'')+'"><div class="journey-section-heading"><h2>'+(primary?'Your next step':'Your worship journey')+'</h2><span>'+items.filter(x=>x.done).length+' recorded this period</span></div>'+(primary?card(primary,true):'<p class="small">No unfinished guided step selected. Remember Allah freely.</p>')+(secondary.length?'<div class="journey-secondary">'+secondary.map(x=>card(x)).join('')+'</div>':'')+(more.length?'<details class="journey-fold"><summary>More for this period ('+more.length+')</summary>'+more.map(x=>card(x)).join('')+'</details>':'')+(review.length?'<details class="journey-fold"><summary>Review completed or skipped ('+review.length+')</summary>'+review.map(x=>card(x)).join('')+'</details>':'')+'</section><button class="journey-extra" data-y14-more="1">Other Sunnah actions & duas <span>›</span></button><details class="journey-fold journey-day"><summary>View the full daily journey</summary>'+dailyOrder.map(([period,...tasks])=>'<div class="journey-period"><strong>'+e(period)+'</strong><p>'+tasks.map(e).join(' · ')+'</p></div>').join('')+'<p class="small">Overview only. Options are displayed when applicable; optional worship is not required.</p></details><p class="y14-next" id="y13Next">'+(s.t.valid?'Next: '+e(s.upcoming)+' · '+fmt(s.upcomingMin)+' · '+duration(s.upcomingMin-s.min):'')+'</p><p class="y13-foot">Study before prayer. Recorded steps are your own confirmations, not a measure of faith. Prayer times are estimates; qualified scholarly review pending.</p></div>';
+ const intro=!s.t.valid?'Set your location to begin.':isNight?'A quiet time for night worship. Prepare for Fajr when its time arrives.':primary?'Continue your worship journey, one step at a time.':'Alhamdulillah. Continue with optional remembrance if you wish.';
+ return '<div class="journey-home worship-home y14-home"><section class="y14-greet"><p class="y14-salam" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</p><h1>Welcome to Yawm as-Sunnah</h1><p>'+e(intro)+'</p></section>'+times+'<div class="y14-clockline"><span><span class="live-dot"></span>'+e(s.t.valid?periodLabel(s.stage,s):'Prayer times unavailable')+(preview?' · Preview':' · Now')+'</span><b id="clock">'+clock(s.min)+'</b></div>'+
+ (s.t.valid?'<section class="journey-now '+(animate?'journey-enter':'')+'"><div class="journey-section-heading"><h2>'+(primary?'Your next step':'Continue remembering Allah')+'</h2></div><div class="journey-orbit"><div class="orb-primary-slot">'+circle(focus,true)+actions+'</div><div class="orb-companions">'+companions.map(x=>circle(x)).join('')+'</div></div>'+
+ (more.length?'<details class="journey-fold"><summary>More for this period ('+more.length+')</summary>'+more.map(row).join('')+'</details>':'')+
+ (reviews.length?'<details class="journey-fold"><summary>Review completed or skipped ('+reviews.length+')</summary>'+reviews.map(row).join('')+'</details>':'')+'</section>':'')+
+ (s.t.valid?'<div class="journey-upcoming"><span>Up next</span><strong id="journeyNext">'+e(s.upcoming)+' · '+fmt(s.upcomingMin)+' · '+e(upcoming)+' remaining</strong>'+(isNight?'<small>Fajr Sunnah begins after true dawn, before Fajr Salah.</small>':'')+'</div>':'')+
+ (occasions.length?'<details class="journey-fold"><summary>When it applies to you</summary>'+occasions.map(x=>'<button class="orb-list-row" type="button" data-journey-occasion="'+e(x.id)+'"><span><strong>'+e(x.title)+'</strong><small>'+e(x.desc)+'</small></span><span>›</span></button>').join('')+'</details>':'')+
+ '<details class="journey-fold journey-day"><summary>View the full daily journey</summary>'+dailyOrder.map(([period,...tasks])=>'<div class="journey-period"><strong>'+e(period)+'</strong><p>'+tasks.map(e).join(' · ')+'</p></div>').join('')+'<p class="small">Overview only. Optional worship is never a prerequisite to obligatory Salah.</p></details><p class="y13-foot">Study before prayer. Prayer times are estimates; qualified scholarly review pending.</p></div>';
 }
 export function prayerGuideHTML(item,{escape:e,source,proofHTML,prefs}){
  const g=prayerGuides[item.guide];if(!g)return '';

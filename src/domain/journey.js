@@ -12,6 +12,12 @@ export const dailyOrder=[
  ['Maghrib','Optional 2 before','3 fard','Post-Maghrib dhikr','2 Sunnah after','Evening adhkar if applicable'],
  ['Isha','4 fard','Post-Isha dhikr','2 Sunnah after','Night prayer / Witr','Bedtime adhkar']
 ];
+// Ten minutes is an interface reminder margin, not a new religious time limit.
+export const PRIORITY_MARGIN=10;
+export function nearPrayerBoundary(s){
+ const end=s.stage==='Fajr'?s.t.Sunrise:s.current?s.upcomingMin:null;
+ return Number.isFinite(end)&&Number.isFinite(s.min)&&end-s.min<=PRIORITY_MARGIN;
+}
 export function buildJourney(s,plans,progress,mark){
  if(!s.t.valid)return [];
  const out=[],p=s.current,night=s.nightKey;
@@ -21,12 +27,12 @@ export function buildJourney(s,plans,progress,mark){
  };
  const recite=id=>{const plan=plans.find(x=>x.id===id);if(plan){const v=progress(plan);out.push({id:'recite-'+id,title:plan.title,kind:plan.kind,plan,key:plan.key,optional:true,done:v.left===0,remaining:v.left,total:v.total})}};
  const nightly=()=>{add('night','Night prayer / Tahajjud','Voluntary · pairs of 2 rakʿahs','night',true,night);add('witr','Witr','Night prayer · differing rulings','witr',true,night)};
- if(['Night worship','Tahajjud'].includes(s.stage)){nightly();recite('witr');recite('wake');recite('bedtime');return out}
+ if(['Night worship','Tahajjud'].includes(s.stage)){nightly();if(mark(night+'|journey|witr').done)recite('witr');return out}
  if(p){
   const friday=p==='Dhuhr'&&s.weekday==='Friday',date=p==='Isha'?night:s.date,id=p+'-fard';
   const prayed=!!mark(date+'|journey|'+id).done;
   // Before-prayer options cease being suggested after fard is confirmed.
-  if(!prayed&&!friday){
+  if(!prayed&&!friday&&!nearPrayerBoundary(s)){
    const before={Fajr:['Fajr Sunnah','Emphasised Sunnah · 2 rakʿahs'],Dhuhr:['Sunnah before Dhuhr','Emphasised Sunnah · 2 or 4'],Asr:['Voluntary before Asr','Optional · 4 rakʿahs'],Maghrib:['Voluntary before Maghrib','Optional · 2 rakʿahs']}[p];
    if(before)add(p+'-before',...before,p.toLowerCase()+'-before');
   }
@@ -36,11 +42,14 @@ export function buildJourney(s,plans,progress,mark){
   if(friday)add('Friday-after','Sunnah after Friday prayer','After the prayer you performed','friday-after');
   if(p==='Fajr')recite('morning');
   if(p==='Asr'||p==='Maghrib')recite('evening');
-  if(p==='Isha'&&prayed){nightly();recite('witr');recite('bedtime')}
+  if(p==='Isha'&&prayed){nightly();if(mark(night+'|journey|witr').done)recite('witr')}
   return out;
  }
+ // Morning adhkar belongs to the morning, including the sunrise buffer.
+ // Duha prayer is never offered during the restricted sunrise/midday windows.
+ recite('morning');recite('evening');
  if(s.stage==='Duha')add('duha','Duha Salah','Voluntary · at least 2 rakʿahs','duha');
- recite('morning');recite('evening');return out;
+ return out;
 }
 /** Limit initial choices to three, always including unfinished fard. */
 export function visibleJourney(items){
@@ -49,4 +58,9 @@ export function visibleJourney(items){
  if(fard&&fard!==primary&&!secondary.includes(fard))secondary.splice(1,1,fard);
  const shown=[primary,...secondary].filter(Boolean);
  return {primary,secondary,more:remaining.filter(x=>!shown.includes(x)),review:items.filter(x=>x.done||x.skipped)};
+}
+
+/** These collections require a user-selected occasion, never a time-based recommendation. */
+export function occasionChoices(plans,progress){
+ return plans.filter(p=>['wake','bedtime'].includes(p.id)).map(plan=>({id:plan.id,title:plan.title,desc:plan.id==='wake'?'If you just woke up':'If you are going to sleep',plan,done:progress(plan).left===0}));
 }

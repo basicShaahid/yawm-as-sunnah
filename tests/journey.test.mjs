@@ -14,7 +14,7 @@ marks['2026-11-29|journey|Fajr-fard']={done:true};
 assert.equal(visibleJourney(items('Fajr')).primary.id,'recite-post');
 assert.equal(items('Fajr').some(x=>x.id==='Fajr-before'),false);
 assert.equal(items('Tahajjud')[0].guide,'night');
-assert.equal(items('Duha')[0].guide,'duha');
+assert.equal(items('Duha').find(x=>x.guide==='duha').guide,'duha');
 assert.equal(buildJourney({...state('Dhuhr'),weekday:'Friday'},plans,stats,()=>({})).some(x=>x.id==='Dhuhr-before'),false);
 for(const id of Object.keys(prayerGuides)){
  const html=prayerGuideHTML({id,guide:id,kind:'Prayer'},{escape:String,source:(...x)=>x.join(' '),proofHTML:()=>'',prefs:{translit:true,translation:true}});
@@ -22,3 +22,11 @@ for(const id of Object.keys(prayerGuides)){
  assert.ok(html.includes('التَّحِيَّاتُ'));
 }
 console.log('Journey tests passed');
+
+for(const stage of ['Tahajjud','Night worship','Isha']){
+ const result=items(stage);
+ assert.ok(!result.some(x=>['recite-bedtime','recite-wake'].includes(x.id)));
+}
+assert.equal(items('Tahajjud').some(x=>x.id==='recite-witr'),false);
+assert.equal(buildJourney({...state('Fajr'),min:355,t:{valid:true,Sunrise:360}},plans,stats,()=>({}))[0].id,'Fajr-fard');
+assert.equal(buildJourney({...state('Sunrise')},plans,stats,()=>({})).some(x=>x.guide==='duha'),false);

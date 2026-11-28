@@ -1,6 +1,6 @@
 
 'use strict';
-import {buildJourney,visibleJourney} from './domain/journey.js';
+import {buildJourney,visibleJourney,occasionChoices,nearPrayerBoundary} from './domain/journey.js';
 import {journeyHome,prayerGuideHTML} from './ui/journey.js';
 import {localProof} from './data/proof-library.js';
 import {extendRecitations} from './data/extended-recitations.js';
@@ -352,7 +352,7 @@ function y13Plans(s){
  }
  const p=s.current||(['Tahajjud','Night worship'].includes(s.stage)?'Isha':null);
  if(p){let t=tasks.find(t=>t.id===p+'-post');if(t)add('post','After '+(p==='Dhuhr'&&s.weekday==='Friday'?'Jumuʿah / Dhuhr':p)+' Salah','Recite after actually completing the applicable obligatory prayer. If you have not prayed, prioritise Salah first.',[...t.items,...(p==='Fajr'?(tasks.find(x=>x.id==='fajr-provision')?.items||[]):[])],(p==='Isha'?s.nightKey:s.date)+'|post-'+p,p!==s.current,'Post-Salah dhikr & duas');}
- for(const id of ['morning','evening']){let t=tasks.find(t=>t.id===id);if(t)add(id,t.title,t.desc,t.items,s.date+'|'+id,false,'Time-specific adhkar')}
+ for(const id of ['morning','evening']){let t=tasks.find(t=>t.id===id);if(id==='morning'&&s.stage==='Sunrise')t={title:'Morning adhkar',desc:'Morning remembrance; no voluntary Salah during sunrise.',items:morn};if(t)add(id,t.title,t.desc,t.items,s.date+'|'+id,false,'Time-specific adhkar')}
  if(['Isha','Tahajjud','Night worship'].includes(s.stage)){
    if(s.stage!=='Isha'){let t=tasks.find(t=>t.id==='night-wake');if(t)add('wake','Dua upon waking','Only if you have just woken from sleep.',t.items,s.nightKey+'|wake',true,'Night-time remembrance')}
    let w=tasks.find(t=>t.id==='after-witr');if(w)add('witr','After Witr','Only after actually completing Witr. Do not repeat Witr if already prayed tonight.',w.items,s.nightKey+'|after-witr',true,'Occasion-specific remembrance');
@@ -731,12 +731,13 @@ dashboard=function(s){
  const items=journeyItems(s),primary=visibleJourney(items).primary;
  const key=s.stage+'|'+(primary?.id||'done')+'|'+!!previewTime,animate=key!==journeyAnimationKey&&motionAllowed();
  journeyAnimationKey=key;
- return journeyHome({s,items,escape:escapeHtml,periodLabel,fmt,clock,duration,preview:!!previewTime,animate});
+ return journeyHome({s,items,occasions:occasionChoices(y13Plans(s),y13Stats),escape:escapeHtml,periodLabel,fmt,clock,duration,preview:!!previewTime,animate});
 };
 $('#journeyGuide')?.addEventListener('close',()=>{journeySelected=null});
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-journey-prayer],[data-journey-plan],[data-journey-done],[data-journey-skip],[data-journey-confirm],#journeyGuideClose');if(!b)return;
+ const b=e.target.closest('[data-journey-occasion],[data-journey-prayer],[data-journey-plan],[data-journey-done],[data-journey-skip],[data-journey-confirm],#journeyGuideClose');if(!b)return;
  if(b.id==='journeyGuideClose'){journeyClose();return}
+ if(b.dataset.journeyOccasion){const plan=y13Plans(state()).find(p=>p.id===b.dataset.journeyOccasion&&['wake','bedtime'].includes(p.id));if(plan&&window.confirm(plan.id==='bedtime'?'Are you preparing to sleep now?':'Have you just woken from sleep?'))y13Start(plan.id);return}
  const id=b.dataset.journeyPrayer||b.dataset.journeyPlan||b.dataset.journeyDone||b.dataset.journeySkip||b.dataset.journeyConfirm;
  const item=journeyFind(id);
  // Never record a different prayer period from a stale dialog.
@@ -761,4 +762,6 @@ document.addEventListener('click',e=>{
  if(b.dataset.journeyDone||b.dataset.journeyConfirm){if(!item.done)journeySet(item);journeyClose();render();window.scrollTo(0,0)}
 });
 
-let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let changed=previousStage!==s.stage||lastDate!==s.date;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else refreshClock(s)}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// Redraw when a prayer deadline approaches, even if the named period has not changed.
+let lastJourneyUrgent=nearPrayerBoundary(state());
+let lastRender='',lastStage=state().stage,lastDate=state().date;setInterval(()=>{let s=state(),key=s.date+'|'+s.min;updateReminder(s);if(key!==lastRender&&page==='Today'&&$('#reader').hidden){lastRender=key;let previousStage=lastStage;let urgent=nearPrayerBoundary(s),changed=previousStage!==s.stage||lastDate!==s.date||urgent!==lastJourneyUrgent;lastJourneyUrgent=urgent;lastStage=s.stage;lastDate=s.date;if(changed){if($('.feed-first')&&displayedGuide&&(window.scrollY>100||focusStage)){refreshClock(s)}else{focusStage=null;render()}}else{refreshClock(s);const next=$('#journeyNext');if(next&&s.t.valid)next.textContent=s.upcoming+' · '+fmt(s.upcomingMin)+' · '+duration(Math.max(0,s.upcomingMin-s.min))+' remaining'}}},15000);render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
