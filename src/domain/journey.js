@@ -56,7 +56,7 @@ export function buildJourney(s,plans,progress,mark){
 export function journeyReady(item,items){if(!item||item.done||item.skipped||item.id==='extra')return false;const fard=items.find(x=>!x.optional);if(item.plan?.id==='post'||item.id.endsWith('-after'))return !!fard?.done;if(item.plan?.id==='witr')return items.some(x=>x.guide==='witr'&&x.done);return true;}
 /** Limit initial choices to three, always including unfinished fard. */
 export function visibleJourney(items){
- const remaining=items.filter(x=>!x.done&&!x.skipped),primary=remaining[0]||null,secondary=remaining.slice(1,3);
+ const pending=items.filter(x=>!x.done&&!x.skipped),remaining=[...pending.filter(x=>journeyReady(x,items)),...pending.filter(x=>!journeyReady(x,items))],primary=remaining[0]||null,secondary=remaining.slice(1,3);
  const fard=remaining.find(x=>!x.optional);
  if(fard&&fard!==primary&&!secondary.includes(fard))secondary.splice(1,1,fard);
  const shown=[primary,...secondary].filter(Boolean);

@@ -82,3 +82,8 @@ body:not(.dark) .orb-main{background:#a9c5a5;border-color:#719678;color:#172d21}
 @media(max-width:859px){.journey-home.worship-home.y14-home{max-width:620px;padding:0 6px}.journey-orbit{max-width:410px}.orb-companions{gap:12px}.journey-section-heading{justify-content:center}.home-location-label{width:100%}}
 @media(max-width:380px){.orb-small .orb-copy{width:84%}.orb-small .orb-copy strong{font-size:12px}.orb-small .orb-description,.orb-small .orb-link{font-size:9px}}
 body:not(.dark) .orb-main.orb-complete{background:linear-gradient(145deg,#f3e1aa,#d4b36d);border-color:#bda063;color:#20372f}
+
+/* Explicit columns prevent an empty location message from shifting the sidebar. */
+.journey-layout,.journey-main-column{display:grid;gap:14px;min-width:0;align-items:start}
+@media(min-width:860px){.journey-home.worship-home.y14-home{grid-template-columns:minmax(0,1fr)}.journey-layout{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:24px}.journey-layout>.journey-day{align-self:start}.journey-home>.journey-day{grid-row:auto}}
+@media(max-width:859px){.journey-layout,.journey-main-column{gap:11px}}

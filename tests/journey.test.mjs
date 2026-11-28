@@ -40,3 +40,7 @@ assert.equal(journeyReady(prayed.find(x=>x.id==='recite-post'),prayed),true);
 assert.equal(journeyReady(prayed.find(x=>x.id==='Dhuhr-after'),prayed),true);
 assert.equal(journeyReady(prayed.find(x=>x.id==='Dhuhr-fard'),prayed),false);
 assert.equal(journeyReady({id:'extra'},prayed),false);
+
+const fajrReady=visibleJourney(buildJourney(state('Fajr'),plans,stats,()=>({})));
+assert.equal(fajrReady.primary.id,'Fajr-before');
+assert.deepEqual(fajrReady.secondary.map(x=>x.id),['Fajr-fard','recite-morning']);

@@ -30,4 +30,4 @@ body .shell{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 .quiet-motion .nav button.nav-arrive,.quiet-motion .explore-item-enter{animation:none}
 
 /* The bottom dock is the sole main navigation; dialog back controls remain. */
-.route-strip{display:none!important}
+.route-strip:has(button[hidden]){display:none!important}
