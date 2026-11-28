@@ -32,9 +32,10 @@ export function buildJourney(s,plans,progress,mark){
   const friday=p==='Dhuhr'&&s.weekday==='Friday',date=p==='Isha'?night:s.date,id=p+'-fard';
   const prayed=!!mark(date+'|journey|'+id).done;
   // Before-prayer options cease being suggested after fard is confirmed.
-  if(!prayed&&!friday&&!nearPrayerBoundary(s)){
+  if(!friday){
    const before={Fajr:['Fajr Sunnah','Emphasised Sunnah · 2 rakʿahs'],Dhuhr:['Sunnah before Dhuhr','Emphasised Sunnah · 2 or 4'],Asr:['Voluntary before Asr','Optional · 4 rakʿahs'],Maghrib:['Voluntary before Maghrib','Optional · 2 rakʿahs']}[p];
-   if(before)add(p+'-before',...before,p.toLowerCase()+'-before');
+   const recorded=mark(s.date+'|journey|'+p+'-before');
+   if(before&&((!prayed&&!nearPrayerBoundary(s))||recorded.done||recorded.skipped))add(p+'-before',...before,p.toLowerCase()+'-before');
   }
   add(id,friday?'Jumuʿah / Dhuhr':p+' Salah',friday?'Obligatory · applicable Friday prayer':'Obligatory · '+({Fajr:2,Dhuhr:4,Asr:4,Maghrib:3,Isha:4}[p])+' rakʿahs',friday?'friday':p.toLowerCase(),false,date);
   recite('post');

@@ -743,6 +743,7 @@ document.addEventListener('click',e=>{
  // Never record a different prayer period from a stale dialog.
  if(!item||(b.dataset.journeyConfirm&&journeySelected?.key!==item.key)){journeyClose();render();showStatus('The prayer period changed. Choose the current step.');return}
  if(b.dataset.journeyPrayer){
+  if(item.id.endsWith('-before')&&!item.done&&journeyItems(state()).find(x=>!x.optional)?.done){showStatus('The obligatory prayer is already recorded. Review earlier Sunnah guidance in Prayer guide.');return}
   if(item.id.endsWith('-after')&&!item.done&&!journeyItems(state()).find(x=>!x.optional)?.done&&!window.confirm('Have you actually completed the applicable obligatory prayer?'))return;
   journeyOpen(item);return
  }

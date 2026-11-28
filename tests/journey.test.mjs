@@ -12,7 +12,7 @@ marks['2026-11-29|journey|Fajr-before']={skipped:true};
 assert.equal(visibleJourney(items('Fajr')).primary.id,'Fajr-fard');
 marks['2026-11-29|journey|Fajr-fard']={done:true};
 assert.equal(visibleJourney(items('Fajr')).primary.id,'recite-post');
-assert.equal(items('Fajr').some(x=>x.id==='Fajr-before'),false);
+assert.equal(items('Fajr').find(x=>x.id==='Fajr-before')?.skipped,true);
 assert.equal(items('Tahajjud')[0].guide,'night');
 assert.equal(items('Duha').find(x=>x.guide==='duha').guide,'duha');
 assert.equal(buildJourney({...state('Dhuhr'),weekday:'Friday'},plans,stats,()=>({})).some(x=>x.id==='Dhuhr-before'),false);
