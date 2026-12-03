@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V14.10**
+**Your daily Sunnah companion · Development release V14.11**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -30,7 +30,7 @@ flowchart TD
  H --> D
 ```
 
-Available actions pulse gently; completed actions can appear in gold. Post-prayer practices depend on confirmation of the applicable prayer. Optional worship never prevents access to obligatory Salah. The public timeline simulator has been removed; recommendations follow the live local clock.
+Available actions pulse gently; completed actions can appear in gold. Post-prayer practices depend on confirmation of the applicable prayer. Optional worship never prevents access to obligatory Salah. By default recommendations follow the live local clock. The **Time test** panel on Home lets you simulate a date and time, inspect prayer-period changes and test completion without saving test worship progress. Select **Return to live** to exit; navigating to another main page also exits the preview.
 
 ## Daily worship overview
 

@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V14.10
+Development release: V14.11
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -66,8 +66,11 @@ be found under More for this period.
 Optional worship never prevents access to obligatory Salah.
 Near the end of a prayer period the app prioritises the obligatory
 prayer. The ten-minute interface margin is not a religious ruling.
-The app follows live local time; the public testing slider has
-been removed.
+The app follows live local time by default. Open Time test on
+Home, choose a date and drag the vertical slider to preview a
+different time. The panel shows the prayer period and a TEST
+PREVIEW label. Test progress is not saved. Select Return to live
+or leave Home to exit the preview. A valid location is required.
 
 4. DAILY WORSHIP OVERVIEW
 ----------------------------------------------------------------

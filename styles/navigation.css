@@ -46,3 +46,11 @@ body .nav button .nav-label{display:block;max-height:16px;opacity:1;overflow:hid
 @media(max-width:400px){body .nav-inner{gap:2px;padding:5px;}body .nav button{height:56px;min-height:56px;}}
 @media(prefers-reduced-motion:reduce){body .nav button,body .nav button .nav-label{transition:none!important;}}
 body.quiet-motion .nav button,body.quiet-motion .nav button .nav-label{transition:none!important;}
+
+/* Restored time lab: stay above the page, below modal readers; mark simulated readings. */
+#timeLab{z-index:45;}
+body.lab-active #reader .gr-index::after{content:" · TEST PREVIEW";color:#d8b771;font-weight:800;}
+body.lab-active #journeyGuide .explore-viewer-top strong::after{content:" · TEST";color:var(--green);}
+body.lab-active .y14-clockline .live-dot{animation:none!important;}
+@media(max-width:899px){#timeLab{top:42%;}#timeLab:not(.lab-open){width:46px;}body.lab-expanded .shell{max-width:100%;margin-left:auto;margin-right:auto;}}
+@media(min-width:900px){body.lab-expanded .shell{max-width:min(100% - 155px, 1280px);margin-left:auto;margin-right:155px;}}
