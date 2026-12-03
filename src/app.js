@@ -845,7 +845,7 @@ let dockY=0,dockTravel=0,dockDirection=0,dockFrame=0;
 function resetDock(){dockY=Math.max(0,window.scrollY);dockTravel=0;dockDirection=0;document.body.classList.remove('nav-compact');}
 function dockScroll(){
  const y=Math.max(0,window.scrollY),delta=y-dockY;dockY=y;
- if(!matchMedia('(max-width: 859px)').matches||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('#reader').hidden||v138Dialog()?.open||$('#journeyGuide')?.open||y<80||$('.nav:focus-within')){resetDock();return;}
+ if(!matchMedia('(max-width: 859px)').matches||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('#reader').hidden||v138Dialog()?.open||$('#journeyGuide')?.open||y<80||$('.nav button:focus-visible')){resetDock();return;}
  if(!delta)return;const dir=Math.sign(delta);if(dir!==dockDirection){dockDirection=dir;dockTravel=0;}dockTravel+=Math.abs(delta);
  if(dir>0&&dockTravel>=32)document.body.classList.add('nav-compact');
  if(dir<0&&dockTravel>=18)document.body.classList.remove('nav-compact');
