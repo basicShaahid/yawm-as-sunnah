@@ -68,7 +68,7 @@ function calendar(s){let d=new Date(s.date+'T12:00:00Z');let days=Array.from({le
 function settings(s){const opt=(v,l,sel)=>`<option value="${escapeHtml(v)}" ${String(sel)===String(v)?'selected':''}>${escapeHtml(l)}</option>`;return heading('Settings','Make your companion comfortable to use.')+`<section class="panel"><h2>Worship preferences</h2><div class="field"><label>Home view</label><p class="small">Timeline is the default. Checklist adds private completion marks. Switching views preserves your checklist history.</p>${viewSwitch()}</div></section><section class="panel" style="margin-top:14px"><h2>Prayer times</h2><form id="settings"><div class="field"><label for="city">Location</label><select id="city">${Object.keys(cities).map(c=>opt(c,c,prefs.city)).join('')}${opt('Custom','Custom location',prefs.city)}</select></div><div class="grid"><div class="field"><label for="lat">Latitude</label><input id="lat" type="number" min="-89.9" max="89.9" step="any" value="${prefs.lat}" required></div><div class="field"><label for="lon">Longitude</label><input id="lon" type="number" min="-180" max="180" step="any" value="${prefs.lon}" required></div></div><div class="field"><label for="tz">Timezone (IANA)</label><input id="tz" value="${escapeHtml(prefs.tz)}" required placeholder="Australia/Melbourne"></div><div class="field"><label for="method">Calculation method</label><select id="method">${[['MWL','Muslim World League'],['ISNA','ISNA (15°/15°)'],['Egypt','Egyptian General Authority'],['Karachi','University of Islamic Sciences, Karachi'],['Makkah','Umm al-Qura approximation']].map(([v,l])=>opt(v,l,prefs.method)).join('')}</select></div><div class="field"><label for="asr">Asr prayer calculation</label><select id="asr">${opt(1,'Standard (rest of the world)',prefs.asr)}${opt(2,'Hanafi',prefs.asr)}</select></div><div class="field"><label for="hijriOffset">Hijri date correction</label><select id="hijriOffset">${[-2,-1,0,1,2].map(n=>opt(n,n===0?'No adjustment':(n>0?'+':'')+n+' day(s)',prefs.hijriOffset)).join('')}</select></div><button class="primary" type="submit">Save location and prayer settings</button><p class="small" id="settingsMsg" role="status"></p></form></section><section class="panel" style="margin-top:14px"><h2>Local mosque overrides</h2><p class="small">Enter the exact start times for ${s.date} only, in 24-hour time. Leave blank to use calculations. Not a substitute for the mosque’s congregational timetable.</p><form id="manual"><div class="grid">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(k=>`<div class="field"><label for="override${k}">${k}</label><input type="time" id="override${k}" value="${escapeHtml(prefs.manual?.[s.date]?.[k]||'')}"></div>`).join('')}</div><button type="submit" class="primary">Save today's times</button><p class="small" id="manualMsg" role="status"></p></form></section><section class="panel" style="margin-top:14px"><h2>Prayer reminders</h2><div class="field"><label><input type="checkbox" id="reminders" ${prefs.reminders?'checked':''}> Show in-app prayer reminders</label></div><div class="field"><label for="reminderMinutes">Remind me before prayer time</label><select id="reminderMinutes">${[5,10,15,30].map(n=>opt(n,n+' minutes',prefs.reminderMinutes)).join('')}</select></div><p class="small">Reminders work while the website is open, not when it is closed.</p></section><section class="panel" style="margin-top:14px"><h2>Reading preferences</h2><div class="field"><label for="readingLayout">Reading layout</label><select id="readingLayout">${opt('scroll','Continuous scrolling (default)',prefs.readingLayout)}${opt('compact','Compact expandable sections',prefs.readingLayout)}</select></div><div class="field"><label for="tasbihVariant">Post-Salah Tasbih</label><select id="tasbihVariant">${opt('100','33 + 33 + 33 + declaration of oneness',prefs.tasbihVariant)}${opt('34','33 + 33 + 34',prefs.tasbihVariant)}</select><p class="small">Both are reported in Sahih Muslim (597 and 596). Choose one form, not both as a required sequence.</p></div><div class="field"><label><input type="checkbox" id="visualEffects" ${prefs.visualEffects?'checked':''}> Subtle reading focus and motion</label></div><div class="field"><label><input type="checkbox" id="translit" ${prefs.translit?'checked':''}> Show transliteration</label></div><div class="field"><label><input type="checkbox" id="translation" ${prefs.translation?'checked':''}> Show English meaning</label></div><div class="field"><label for="font">Arabic text size: ${prefs.font}px</label><input type="range" id="font" min="24" max="48" value="${prefs.font}"></div><div class="arab" lang="ar">سُبْحَانَ اللَّهِ</div><div class="field"><label><input type="checkbox" id="dark" ${prefs.dark?'checked':''}> Dark mode</label></div></section><section class="panel" style="margin-top:14px"><h2>About this edition</h2><p>Private completion marks and counters are stored on this device only. No account is required.</p><p class="small">Development edition. Every religious entry is marked pending qualified review. Prayer calculations are approximate; high-latitude cases may need local overrides. In-app reminders only; no background push, cloud sync or verified audio in this edition.</p><button class="secondary" id="clearData">Clear private worship history</button></section>`;}
 const icons={Today:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',Salah:'<path d="M5 21V9l7-6 7 6v12M3 21h18M10 21v-6a2 2 0 0 1 4 0v6"/>',Duas:'<path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15"/>',Calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',Settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'};
 function save(){store.set('yas-prefs',prefs);document.body.classList.toggle('dark',prefs.dark);document.body.classList.toggle('quiet-motion',!prefs.visualEffects);document.documentElement.style.setProperty('--arab',prefs.font+'px');}
-function render(){document.querySelectorAll('[data-group-key]').forEach(el=>sectionState.set(el.dataset.groupKey,el.open));save();const s=state();visibleTasks=[];$('#nav').innerHTML=Object.keys(icons).map(n=>`<button data-nav="${n}" ${n===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg><span class="nav-label">${n==='Today'?'Home':n}</span></button>`).join('');$('#app').innerHTML=page==='Today'?dashboard(s):page==='Salah'?salah(s):page==='Duas'?library():page==='Calendar'?calendar(s):page==='Explore'?explore():page==='Saved'?savedPage():settings(s);updateReminder(s);queueReadingFocus();const picker=$('.period-picker'),tile=$('.tile-selected');if(picker&&tile&&picker.scrollWidth>picker.clientWidth)picker.scrollLeft=Math.max(0,tile.offsetLeft-picker.offsetLeft-(picker.clientWidth-tile.offsetWidth)/2);}
+function render(){document.querySelectorAll('[data-group-key]').forEach(el=>sectionState.set(el.dataset.groupKey,el.open));save();const s=state();visibleTasks=[];$('#nav').innerHTML=Object.keys(icons).map(n=>`<button data-nav="${n}" aria-label="${n==='Today'?'Home':n}" ${n===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg><span class="nav-label">${n==='Today'?'Home':n}</span></button>`).join('');$('#app').innerHTML=page==='Today'?dashboard(s):page==='Salah'?salah(s):page==='Duas'?library():page==='Calendar'?calendar(s):page==='Explore'?explore():page==='Saved'?savedPage():settings(s);updateReminder(s);queueReadingFocus();const picker=$('.period-picker'),tile=$('.tile-selected');if(picker&&tile&&picker.scrollWidth>picker.clientWidth)picker.scrollLeft=Math.max(0,tile.offsetLeft-picker.offsetLeft-(picker.clientWidth-tile.offsetWidth)/2);}
 function showReader(items,context,title,completionKey=null){returnFocus=document.activeElement;readerState={items:items.map(id=>db.find(d=>d.id===id)).filter(Boolean),context,title,index:0,completionKey:prefs.homeView==='checklist'?completionKey:null,sessionCounts:feedCounts};if(!readerState.items.length)return;$('#reader').hidden=false;drawReader();$('#closeReader').focus();ensureAwake();}
 function closeReader(){stopSpeech();releaseAwake();document.body.classList.remove('focus-mode');$('#reader').hidden=true;readerState=null;const obj=prefs.homeView==='checklist'?counts:feedCounts;document.querySelectorAll('[data-recite]').forEach(el=>{let n=obj[el.dataset.recite]||0,limit=+el.dataset.limit;el.disabled=n>=limit;el.style.setProperty('--count-progress',Math.min(100,n/limit*100)+'%');el.textContent=(el.disabled?'Count complete':'Tap after reciting')+' · '+n+' / '+limit});returnFocus?.focus({preventScroll:true});}
 function activeCounts(){return prefs.homeView==='checklist'?counts:readerState.sessionCounts;}
@@ -286,7 +286,7 @@ const v12Dashboard=dashboard;dashboard=function(s){const html=v12Dashboard(s);le
 const v12Inline=inlineDua;inlineDua=function(d,context){const raw=v12Inline(d,context);if(!d)return raw;return raw.replace('</div></article>',`<button class="quiet" data-v12-share="${escapeHtml(d.id)}">Share</button></div></article>`)};
 const v12Floating=document.createElement('aside');v12Floating.className='v12-float';v12Floating.hidden=true;v12Floating.setAttribute('aria-label','Current worship and reading position');document.body.append(v12Floating);let v12FloatKey='',v12LastY=0,v12ScrollRAF=0,v12SectionObserver=null;
 function v12Update(){let today=page==='Today',visible=today&&$('#reader').hidden&&!$('#idlePrompt')?.open;let bar=$('.feed-livebar'),feed=$('.worship-feed');let r=bar?.getBoundingClientRect();let active=visible&&feed&&r&&r.bottom<0; // Sticky bars may remain on screen: only create a fallback when actually offscreen.
- v12Floating.hidden=!active;if(active){let s=state(),reading=$('#live-reading')?.textContent||'Current worship',key=[s.stage,s.min,!!previewTime,reading].join('|');if(key!==v12FloatKey){v12FloatKey=key;v12Floating.classList.toggle('is-preview',!!previewTime);v12Floating.innerHTML=`<div><span class="live-dot"></span>${escapeHtml(periodLabel(s.stage,s))} · <span class="live-status">${previewTime?'Preview':'Live now'}</span> · ${escapeHtml(s.upcoming)} in ${duration(s.upcomingMin-s.min)}</div><button type="button" data-v12-now>Go to now</button><div class="v12-reading">${escapeHtml(reading)}</div><div class="v12-track"><i></i></div>`}v12Floating.querySelector('i').style.width=$('#reading-fill')?.style.width||'0%'}let y=window.scrollY,delta=y-v12LastY;if(!visible||!!$('.y13-home,.y14-home,.y14-more')||innerWidth>700||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||y<150||delta<-7)document.body.classList.remove('v12-nav-hidden');else if(delta>12&&!document.querySelector('.nav:focus-within'))document.body.classList.add('v12-nav-hidden');if(Math.abs(delta)>7)v12LastY=y;}
+ v12Floating.hidden=!active;if(active){let s=state(),reading=$('#live-reading')?.textContent||'Current worship',key=[s.stage,s.min,!!previewTime,reading].join('|');if(key!==v12FloatKey){v12FloatKey=key;v12Floating.classList.toggle('is-preview',!!previewTime);v12Floating.innerHTML=`<div><span class="live-dot"></span>${escapeHtml(periodLabel(s.stage,s))} · <span class="live-status">${previewTime?'Preview':'Live now'}</span> · ${escapeHtml(s.upcoming)} in ${duration(s.upcomingMin-s.min)}</div><button type="button" data-v12-now>Go to now</button><div class="v12-reading">${escapeHtml(reading)}</div><div class="v12-track"><i></i></div>`}v12Floating.querySelector('i').style.width=$('#reading-fill')?.style.width||'0%'}document.body.classList.remove('v12-nav-hidden');}
 function v12Queue(){if(!v12ScrollRAF)v12ScrollRAF=requestAnimationFrame(()=>{v12ScrollRAF=0;v12Update()})}window.addEventListener('scroll',v12Queue,{passive:true});window.addEventListener('resize',v12Queue,{passive:true});
 function v12Mount(){document.body.classList.toggle('v12-today',page==='Today');document.body.classList.remove('v12-nav-hidden');document.documentElement.classList.toggle('v12-snap',page==='Today'&&prefs.v12Snap!==false&&!compactFeed&&prefs.visualEffects&&!matchMedia('(prefers-reduced-motion: reduce)').matches);v12SectionObserver?.disconnect();if(page==='Today'&&'IntersectionObserver'in window){v12SectionObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v12-arrived');if(!e.target.classList.contains('sky-visual'))v12SectionObserver.unobserve(e.target)}else if(e.target.classList.contains('sky-visual'))e.target.classList.remove('v12-arrived')}));document.querySelectorAll('.feed-heading,.sky-visual').forEach(h=>v12SectionObserver.observe(h))}document.querySelectorAll('.worship-feed .dua-inline').forEach(el=>{const d=db.find(d=>el.dataset.readingId?.endsWith('|'+d.id));if(d&&d.arab.length<75&&d.translation.length<100&&d.latin.length<100)el.classList.add('v12-short')});let bar=$('.feed-livebar');if(page==='Today'&&bar&&!bar.querySelector('[data-v12-now]')){let b=document.createElement('button');b.type='button';b.className='quiet v12-return';b.dataset.v12Now='';b.textContent='↑ Now';b.setAttribute('aria-label','Return to current worship and prayer overview');bar.append(b)}v12LastY=window.scrollY;v12Queue()}
 const v12Render=render;render=function(){v12Render();v12Mount()};const v12Clock=refreshClock;refreshClock=function(s){let old=$('#clock')?.textContent,oldProgress=$('.window-card .progress>div')?.style.width;v12Clock(s);let progress=$('.window-card .progress>div');if(progress&&oldProgress&&oldProgress!==progress.style.width&&prefs.visualEffects&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let target=progress.style.width;progress.style.width=oldProgress;void progress.offsetWidth;progress.style.width=target}let c=$('#clock');if(c&&old!==c.textContent){c.classList.remove('v12-tick');void c.offsetWidth;c.classList.add('v12-tick')}v12Queue()};
@@ -681,7 +681,7 @@ render=function(){
  v139Render();
  if(changed){
   const hash='#'+(navRoutes[page]||'home');
-  if(location.hash!==hash){if(previous&&!navRestoring)history.pushState(null,'',hash);else history.replaceState(null,'',hash)}
+  if(location.hash!==hash){if(previous&&!navRestoring&&!history.state?.yasNested)history.pushState(null,'',hash);else history.replaceState(null,'',hash)}
   navCurrent=page;
   const active=$('#nav button[aria-current="page"]');if(active&&motionAllowed())active.classList.add('nav-arrive');
  }
@@ -689,6 +689,7 @@ render=function(){
  const back=$('#routeBack');if(back)back.hidden=!['Salah','Calendar'].includes(page);
 };
 window.addEventListener('popstate',()=>{
+ if(handleNestedPop())return;
  journeyClose();v138Restore=-1;
  if(v138Dialog()?.open)v138Close();
  if(!$('#reader').hidden)closeReader();
@@ -751,6 +752,109 @@ document.addEventListener('click',e=>{
  if(b.dataset.journeySkip){journeySet(item,true);render();return}
  if(b.dataset.journeyDone||b.dataset.journeyConfirm){if(!item.done)journeySet(item);journeyClose();render();window.scrollTo(0,0)}
 });
+
+
+// Context-aware navigation. A same-route history entry protects open readings
+// from native browser Back gestures; only the topmost reading layer closes.
+let nestedSyncQueued=false,nestedReturning=false;
+function nestedKind(){
+ if(!$('#reader').hidden)return 'reader';
+ if(v138Dialog()?.open)return 'explore';
+ if($('#journeyGuide')?.open)return 'guide';
+ if(page==='Duas'&&v135Catalog)return 'category';
+ if(page==='Duas'&&v135LibraryQuery)return 'search';
+ if(page==='Today'&&y14View==='more')return 'more';
+ return '';
+}
+function nestedBack(){
+ switch(nestedKind()){
+ case 'reader':closeReader();return true;
+ case 'explore':v138Restore=-1;v138Close();return true;
+ case 'guide':journeyClose();return true;
+ case 'category':case 'search':v135Catalog='';v135LibraryQuery='';render();window.scrollTo(0,0);return true;
+ case 'more':y14View='home';focusStage=null;render();window.scrollTo(0,0);return true;
+ }
+ return false;
+}
+function syncNested(){
+ if(nestedSyncQueued)return;nestedSyncQueued=true;
+ queueMicrotask(()=>{
+  nestedSyncQueued=false;if(nestedReturning||navRestoring)return;
+  const nested=!!nestedKind(),marked=history.state?.yasNested===true;
+  if(nested&&!marked)history.pushState({yasNested:true},'',location.href);
+  else if(!nested&&marked){nestedReturning=true;history.back();}
+ });
+}
+function handleNestedPop(){
+ if(nestedReturning){nestedReturning=false;syncNested();return true;}
+ if(routePage()===page&&nestedKind()){
+  nestedBack();syncNested();return true;
+ }
+ return false;
+}
+// A reload of a nested URL starts at the root instead of creating a phantom layer.
+if(history.state?.yasNested)history.replaceState(null,'',location.href);
+const gestureRender=render;render=function(){const oldPage=navCurrent;gestureRender();if(oldPage!==page)resetDock();syncNested();};
+const gestureShowReader=showReader;showReader=function(...args){gestureShowReader(...args);syncNested();};
+const gestureCloseReader=closeReader;closeReader=function(...args){gestureCloseReader(...args);syncNested();};
+const gestureExploreOpen=v138Open;v138Open=function(...args){gestureExploreOpen(...args);syncNested();};
+const gestureExploreClose=v138Close;v138Close=function(...args){gestureExploreClose(...args);syncNested();};
+const gestureGuideOpen=journeyOpen;journeyOpen=function(...args){gestureGuideOpen(...args);syncNested();};
+const gestureGuideClose=journeyClose;journeyClose=function(...args){gestureGuideClose(...args);syncNested();};
+v138Dialog()?.addEventListener('close',syncNested);
+$('#journeyGuide')?.addEventListener('close',syncNested);
+document.addEventListener('input',e=>{if(e.target.id==='v135LibrarySearch')syncNested()});
+function swipeAction({dx,dy,x,width,nested,settings,blocked}){
+ if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6)return '';
+ const edge=(x<=34&&dx>0)||(x>=width-34&&dx<0);
+ if(nested)return edge?'back':'';
+ if(settings&&edge)return 'settings-back';
+ if(edge||blocked)return '';
+ return dx<0?'next-tab':'prev-tab';
+}
+let gestureTouch=null;
+document.addEventListener('touchstart',e=>{
+ gestureTouch=null;if(e.touches.length!==1)return;
+ const t=e.touches[0],target=e.target;
+ if(target.closest('input,select,textarea,button,a,summary,[contenteditable],#grBeadZone,.guide-header,.period-picker,.chips'))return;
+ const setting=page==='Settings'?target.closest('details[open]'):null;
+ gestureTouch={id:t.identifier,x:t.clientX,y:t.clientY,width:innerWidth,nested:!!nestedKind(),settings:setting,blocked:!!target.closest('dialog,#reader,.nav,[role=slider]'),page,handled:false};
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ const g=gestureTouch;if(!g||e.touches.length!==1){gestureTouch=null;return}
+ const t=e.touches[0];if(t.identifier!==g.id)return;
+ const dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(Math.abs(dy)>16&&Math.abs(dy)>Math.abs(dx)){gestureTouch=null;return}
+ if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6&&((g.nested||g.settings)&&((g.x<=34&&dx>0)||(g.x>=g.width-34&&dx<0))||!g.nested&&!g.blocked&&g.x>34&&g.x<g.width-34)){
+  if(e.cancelable)e.preventDefault();
+ }
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',()=>{gestureTouch=null},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{
+ const g=gestureTouch;gestureTouch=null;if(!g||g.page!==page||g.nested!==!!nestedKind())return;
+ const t=[...e.changedTouches].find(x=>x.identifier===g.id);if(!t)return;
+ const action=swipeAction({...g,dx:t.clientX-g.x,dy:t.clientY-g.y});
+ if(action==='back'){if(nestedBack()&&e.cancelable)e.preventDefault();return;}
+ if(action==='settings-back'){if(g.settings?.open){g.settings.open=false;g.settings.querySelector('summary')?.focus({preventScroll:true});if(e.cancelable)e.preventDefault()}return;}
+ const tabs=['Today','Explore','Duas','Saved','Settings'],i=tabs.indexOf(page);
+ if(i<0||!action)return;const next=tabs[i+(action==='next-tab'?1:-1)];
+ if(next){$('#nav button[data-nav="'+next+'"]')?.click();if(e.cancelable)e.preventDefault();}
+},{capture:true,passive:false});
+// Compact dock is a mobile-only reading aid; icons keep their accessible names.
+let dockY=0,dockTravel=0,dockDirection=0,dockFrame=0;
+function resetDock(){dockY=Math.max(0,window.scrollY);dockTravel=0;dockDirection=0;document.body.classList.remove('nav-compact');}
+function dockScroll(){
+ const y=Math.max(0,window.scrollY),delta=y-dockY;dockY=y;
+ if(!matchMedia('(max-width: 859px)').matches||prefs.v12AutoNav===false||!prefs.visualEffects||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('#reader').hidden||v138Dialog()?.open||$('#journeyGuide')?.open||y<80||$('.nav:focus-within')){resetDock();return;}
+ if(!delta)return;const dir=Math.sign(delta);if(dir!==dockDirection){dockDirection=dir;dockTravel=0;}dockTravel+=Math.abs(delta);
+ if(dir>0&&dockTravel>=32)document.body.classList.add('nav-compact');
+ if(dir<0&&dockTravel>=18)document.body.classList.remove('nav-compact');
+}
+window.addEventListener('scroll',()=>{if(!dockFrame)dockFrame=requestAnimationFrame(()=>{dockFrame=0;dockScroll()})},{passive:true});
+window.addEventListener('resize',resetDock,{passive:true});
+$('#nav')?.addEventListener('focusin',resetDock);
+$('#nav')?.addEventListener('click',resetDock);
+document.addEventListener('change',e=>{if(e.target.id==='visualEffects'||e.target.id==='v12AutoNav')resetDock()});
 
 // Location is computed locally with permission. Never infer coordinates from a timezone alone.
 let locationRequest=0,locationMessage='',lastLocationAttempt=0,locationPending=false,locationPermission=null;

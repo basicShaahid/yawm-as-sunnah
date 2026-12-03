@@ -3,11 +3,11 @@
 body .nav{padding:0 14px calc(16px + env(safe-area-inset-bottom));overflow:visible}
 body .nav-inner{position:relative;isolation:isolate;max-width:550px;gap:4px;padding:6px 10px;border-radius:34px;background:#20372df2;border:1px solid #809983;box-shadow:0 12px 34px #08181170,0 1px 0 #ffffff12 inset;backdrop-filter:blur(18px)}
 body .nav button{min-height:58px;border-radius:28px;gap:4px;color:#c6d7cb;overflow:visible}
-body .nav button[aria-current=page]{background:#e1c783;color:#193c2c;box-shadow:0 4px 12px #08181138;transform:translateY(-5px);border:1px solid #f5dfab}
-body .nav button[aria-current=page]:after{bottom:4px;width:12px}
+body .nav button[aria-current=page]{background:#e1c783;color:#193c2c;box-shadow:0 4px 12px #08181138;transform:none;border:1px solid #f5dfab}
+body .nav button[aria-current=page]:after{content:none;display:none}
 body .nav button[aria-current=page] svg{transform:none}
 body .nav button.nav-arrive{animation:nav-arrive .32s ease-out}
-@keyframes nav-arrive{from{transform:translateY(2px) scale(.96)}to{transform:translateY(-5px) scale(1)}}
+@keyframes nav-arrive{from{transform:scale(.96)}to{transform:scale(1)}}
 body:not(.dark) .nav-inner{background:#b8c9b3f5;border-color:#779176;box-shadow:0 10px 28px #233b3052}
 body:not(.dark) .nav button[aria-current=page]{background:#28513e;border-color:#436b52;color:#fffdf2}
 body .shell{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
@@ -31,3 +31,18 @@ body .shell{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 
 /* The bottom dock is the sole main navigation; dialog back controls remain. */
 .route-strip:has(button[hidden]){display:none!important}
+
+/* Balanced dock: equal cell heights and symmetric padding in both themes. */
+body .nav-inner{align-items:center;padding:6px;gap:4px;}
+body .nav button{box-sizing:border-box;height:60px;min-height:60px;border:1px solid transparent;padding:6px 2px;gap:4px;justify-content:center;align-items:center;transition:height .25s ease,min-height .25s ease,background .2s ease,color .2s ease;}
+body .nav button[aria-current=page]{transform:none;}
+body .nav button[aria-current=page]:after{content:none!important;display:none!important;}
+body .nav button .nav-label{display:block;max-height:16px;opacity:1;overflow:hidden;white-space:nowrap;transition:opacity .18s ease,max-height .25s ease;}
+@media(max-width:859px){
+ body.nav-compact .nav button{height:46px;min-height:46px;gap:0;}
+ body.nav-compact .nav button .nav-label{max-height:0;opacity:0;}
+ body.nav-compact .nav-inner{padding:5px 6px;}
+}
+@media(max-width:400px){body .nav-inner{gap:2px;padding:5px;}body .nav button{height:56px;min-height:56px;}}
+@media(prefers-reduced-motion:reduce){body .nav button,body .nav button .nav-label{transition:none!important;}}
+body.quiet-motion .nav button,body.quiet-motion .nav button .nav-label{transition:none!important;}
