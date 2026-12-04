@@ -1,0 +1,47 @@
+/* V13.8 — Instagram-inspired discovery grid and a separate full reading view.
+ * Tiles are previews only; the viewer preserves the grid's original sequence. */
+.discovery-page{max-width:900px}
+.discovery-grid.explore-mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.explore-mosaic .explore-square{aspect-ratio:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:clamp(10px,2vw,20px);border-radius:9px;text-align:center;position:relative;background:var(--panel);color:var(--ink)}
+.explore-mosaic .explore-dua{background:var(--panel)}
+.explore-mosaic .explore-hadith{background:var(--soft);border-color:#bda063}
+.explore-mosaic .explore-action{background:var(--soft);border-top:2px solid var(--green)}
+.explore-type{font-size:10px;font-weight:700;color:var(--green);line-height:1.3}
+.explore-symbol{font-size:25px;line-height:1;color:var(--green)}
+.explore-square strong{font-size:clamp(13px,1.8vw,19px);line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.explore-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45;font-size:12px;color:var(--muted)}
+.explore-preview[lang=ar]{font-family:'Noto Naskh Arabic','Traditional Arabic',serif;font-size:clamp(16px,2.7vw,24px);line-height:1.5}
+.explore-ref{font-size:10px;line-height:1.3;color:var(--muted)}
+@media(hover:hover){.explore-square:hover{border-color:#bda063;filter:brightness(1.05)}}
+@media(max-width:560px){.discovery-grid.explore-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.explore-mosaic .explore-square{padding:9px;gap:5px}.explore-symbol{font-size:20px}.explore-square strong{font-size:14px}.explore-preview{font-size:11px}.explore-ref,.explore-type{font-size:9px}}
+@media(max-width:350px){.explore-mosaic .explore-square{aspect-ratio:auto;min-height:148px}}
+/* Native dialog supplies focus trapping and Escape. Only its inner reading
+ * area scrolls, so closing restores the exact grid position underneath. */
+body.explore-viewing{overflow:hidden}
+#exploreViewer{position:fixed;inset:0;margin:0 auto;width:min(100%,760px);height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+#exploreViewer:not([open]){display:none}
+#exploreViewer[open]{display:flex;flex-direction:column}
+#exploreViewer::backdrop{background:#0b1713de}
+.explore-viewer-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.explore-viewer-top strong{font-size:16px}
+.explore-viewer-top button,.explore-viewer-bottom button{min-height:44px;min-width:44px}
+#exploreViewerScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scrollbar-width:thin;touch-action:pan-y}
+.explore-detail-card{scroll-snap-align:start;scroll-snap-stop:always;min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px 16px;box-sizing:border-box}
+.explore-detail-inner{width:100%;max-width:620px;padding:clamp(18px,4vw,34px);background:var(--panel);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;gap:14px}
+.explore-detail-inner h2{font:700 clamp(23px,5vw,32px)/1.25 system-ui;margin:0}
+.explore-detail-inner p{margin:0;line-height:1.65;font-size:16px}
+.explore-detail-inner p.small{font-size:12px}
+.explore-full-arab{font-family:'Noto Naskh Arabic','Traditional Arabic','Times New Roman',serif;font-size:clamp(26px,6vw,var(--arab,32px));line-height:1.9;text-align:center;overflow-wrap:anywhere}
+.explore-reading-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:750;color:var(--muted)}
+.explore-latin{font-style:italic}
+.explore-source,.explore-action-dua{border-top:1px solid var(--line);padding-top:12px}
+.explore-action-dua{display:grid;gap:8px}
+.explore-read-btn{min-height:48px}
+.explore-hadith-actions{display:grid;gap:12px}
+.explore-hadith-actions .hadith-text{max-height:none}
+.explore-review{color:var(--muted)}
+.explore-viewer-bottom{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.explore-viewer-bottom span{font-size:11px;color:var(--muted);text-align:center}
+.explore-viewer-bottom button:disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){#exploreViewerScroll{scroll-behavior:auto;scroll-snap-type:none}}
+.quiet-motion #exploreViewerScroll{scroll-behavior:auto;scroll-snap-type:none}

@@ -1,0 +1,1 @@
+import Dashboard from "../v15/components/dashboard";export default function Page(){return <Dashboard/>}
