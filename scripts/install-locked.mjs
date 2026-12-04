@@ -1,5 +1,5 @@
 import {spawnSync} from "node:child_process";
-import {existsSync,readFileSync,writeFileSync,mkdtempSync,copyFileSync,rmSync} from "node:fs";
+import {existsSync,readFileSync,mkdtempSync,copyFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
@@ -35,7 +35,7 @@ const out=run(["ci","--json"]);
 try{const result=JSON.parse(out);console.log("INSTALL AUDIT "+JSON.stringify(result.audit?.metadata?.vulnerabilities||result.audit?.vulnerabilities||result.vulnerabilities||null));}catch{console.log("Install completed; no structured installation audit summary.");}
 if(process.env.YAS_CAPTURE_LOCK==="1"){
  const value=JSON.stringify(lock);
- const parts=value.match(/[\s\S]{1,3500}/g)||[];
+ const parts=value.match(/[\s\S]{1,1000}/g)||[];
  console.log("YAS_LOCK_META "+JSON.stringify({parts:parts.length,length:value.length,sha256:createHash("sha256").update(value).digest("hex")}));
  for(let i=0;i<parts.length;i++)console.log("YAS_LOCK_PART "+String(i).padStart(3,"0")+" "+JSON.stringify(parts[i]));
 }

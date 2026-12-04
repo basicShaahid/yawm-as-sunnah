@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V16.1
+Development release: V16.3
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -207,7 +207,7 @@ src/app.js                     Clock, prayer calculations, state,
                                event handling, gestures and routing
 v15/domain/                    Typed prayer calculations and scheduling
 v15/components/                React home and shell
-src/ui/prayer-guide.js         Prayer guide presentation
+src/ui/prayer-guide.ts         Prayer guide presentation
 src/ui/discovery.js            Explore and dua library presentation
 src/ui/settings.js             Settings presentation
 src/data/                     Recitations, hadith, prayer guidance,

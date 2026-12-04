@@ -1,5 +1,8 @@
 // Prayer content separated from scheduling and rendering. Original English meanings; sources retained. Study before prayer; not a complete fiqh manual.
-export const prayerGuides=Object.fromEntries([
+export type Reference=[book:string,number:string];
+export type PrayerGuide={title:string;when:string;units:string;note:string;count:number;refs:Reference[]};
+type GuideRow=[id:string,title:string,when:string,units:string,note:string,count:number,refs:Reference[]];
+const guideRows:GuideRow[]=[
   [
     "night",
     "Night prayer / Tahajjud",
@@ -290,8 +293,10 @@ export const prayerGuides=Object.fromEntries([
       ]
     ]
   ]
-].map(([id,title,when,units,note,count,refs])=>[id,{title,when,units,note,count,refs}]));
-export const phrases=[
+];
+export const prayerGuides:Record<string,PrayerGuide>=Object.fromEntries(guideRows.map(([id,title,when,units,note,count,refs])=>[id,{title,when,units,note,count,refs}]));
+export type Phrase=[title:string,arabic:string,transliteration:string,meaning:string,book:string,reference:string];
+export const phrases:Phrase[]=[
   [
     "Opening takbir",
     "اللَّهُ أَكْبَرُ",
@@ -405,7 +410,7 @@ export const phrases=[
     "112"
   ]
 ];
-export const steps=[
+export const steps:[title:string,instructions:string,phraseIndices:number[]][]=[
   [
     "Prepare & begin",
     "Have wudu, face the qiblah, cover appropriately and intend the prayer in your heart. Stand if able. Raise your hands and begin with takbir. No spoken intention is prescribed here.",

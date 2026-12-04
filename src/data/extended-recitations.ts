@@ -1,6 +1,7 @@
+import type {Recitation,RecitationFields,AddRecitation} from './recitations';
 // Independently worded English renderings; Arabic checked against cited Qur’an or hadith.
 // These optional entries never modify the prescribed Home collections.
-const verses=[
+const verses:[string,string,string,string,string,string][]=[
   [
     "accept",
     "Acceptance of good deeds",
@@ -162,7 +163,7 @@ const verses=[
     "My Lord, forgive me, my parents, whoever enters my home as a believer, and believing men and women."
   ]
 ];
-const occasions=[
+const occasions:[id:string,...fields:RecitationFields][]=[
   [
     "sneeze",
     "After sneezing",
@@ -236,7 +237,7 @@ const occasions=[
     "This phrase is added to the travel remembrance on returning; see the full narration."
   ]
 ];
-export function extendRecitations(db,dua){
+export function extendRecitations(db:Recitation[],dua:AddRecitation):number{
  let added=0;
  for(const [id,title,ref,arab,latin,meaning] of verses){if(db.some(d=>d.book==='quran'&&d.num===ref))continue;dua('v137-'+id,title,'Additional dua',arab,latin,meaning,'quran',ref,null,'Qur’anic supplication (excerpt where applicable). General dua; no fixed hour or count.','Qur’an');added++}
  for(const [id,...fields] of occasions){if(db.some(d=>d.id==='v137-'+id))continue;dua('v137-'+id,...fields);added++}

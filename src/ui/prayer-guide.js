@@ -1,4 +1,4 @@
-import {prayerGuides,phrases,steps} from '../data/prayer-guide.js';
+import {prayerGuides,phrases,steps} from '../data/prayer-guide.ts';
 
 export function prayerGuideHTML(item,{escape:e,source,proofHTML,prefs}){
  const g=prayerGuides[item.guide];if(!g)return '';

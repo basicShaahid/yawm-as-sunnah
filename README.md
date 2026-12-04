@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V16.2**
+**Your daily Sunnah companion · Development release V16.3**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -132,3 +132,7 @@ Latest syntax and selected scheduling/gesture logic checks passed. Physical mobi
 Designed to make relevant worship easier to find, understand and practise, one step at a time.
 
 See [Security and privacy](SECURITY.md) for local-data risks, reporting and dependency audit commands.
+
+## V16.3 release verification
+
+Production uses per-request script nonces, explicit dependency audits, and a security gate for high/critical advisories in both production and development packages. Source-linked recitation, prayer guide and evidence data are now strict TypeScript modules. The UI compatibility runtime remains JavaScript. The GitHub verification workflow tests desktop Chromium and Firefox, mobile Chromium and WebKit, local offline recovery (Chromium/Firefox), navigation, CSP and automated accessibility. Run `npm run build` before `npm run e2e`. Manual physical-device and assistive-technology review remains separate.
