@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V15.2
+Development release: V16.0
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -254,3 +254,8 @@ varies by browser. There is no cloud sync or background push.
 Yawm as-Sunnah is designed to make relevant worship easier to
 find, understand and practise, one step at a time.
 ================================================================
+
+V16: Home prioritises current worship. Easy reading mode uses larger
+Arabic, larger controls and a tap counter; turn it off to restore prior
+preferences. Everyday duas and the timetable are expandable. Enable the
+time simulator in Settings > About & religious sources > Developer tools.

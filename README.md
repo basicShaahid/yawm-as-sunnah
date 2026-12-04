@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V15.2**
+**Your daily Sunnah companion · Development release V16.0**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -74,6 +74,10 @@ Automatic location and custom coordinates can support other locations where a va
 - Private data and correction reports can be exported in Settings; correction reports are not automatically submitted.
 - PWA installation and offline reading depend on browser support and successful caching. External references and on-demand hadith retrieval may need internet access.
 - Reminders work while the app is open; background push and cloud sync are not implemented.
+
+## V16 accessibility
+
+Home prioritises the current period and worship actions. Expand today's prayer times or everyday duas as needed. First-time visitors can select a city directly on Home. Easy reading mode enlarges Arabic, uses a tap counter and reduces motion without changing the saved standard reading preferences. Enable the time simulator from Settings → About & religious sources → Developer tools. Preview worship remains separate from real records.
 
 ## Developer guide
 

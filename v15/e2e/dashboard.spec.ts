@@ -1,2 +1,24 @@
 import {test,expect} from "@playwright/test";
-test("complete app location and test clock",async({page})=>{await page.goto("/");await expect(page.getByRole("button",{name:"Settings",exact:true})).toBeVisible();await page.getByRole("button",{name:"Settings",exact:true}).click();await page.locator(".settings-group").filter({has:page.locator("#city")}).locator("summary").click();await page.locator("#city").selectOption("Dubai");await page.getByRole("button",{name:"Save prayer settings"}).click();await page.getByRole("button",{name:"Home",exact:true}).click();await expect(page.getByText("Today’s prayer times",{exact:true})).toBeVisible();const toggle=page.locator("#timeLabToggle");if(await toggle.getAttribute("aria-expanded")!=="true")await toggle.click();await page.locator("#timeLabRange").fill("330");await expect(page.getByText("TEST PREVIEW · Simulated time",{exact:false})).toBeVisible();await page.locator("#timeLabReset").click();await expect(page.locator("#timeLabMode")).toHaveText("Live clock");await page.getByRole("button",{name:"Duas",exact:true}).click();await expect(page.locator(".catalog-category").first()).toBeVisible();});
+test("V16 setup, easy mode, occasion navigation and simulator",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByText("Set your prayer location")).toBeVisible();
+ await page.getByText("Choose a city instead",{exact:true}).click();
+ await page.locator("#v16City").selectOption("Dubai");
+ await page.getByRole("button",{name:"Use this city"}).click();
+ await expect(page.getByRole("region",{name:"Current worship period"})).toBeVisible();
+ await page.getByRole("button",{name:"Easy reading mode"}).click();
+ await expect(page.locator("body")).toHaveClass(/easy-mode/);
+ await expect(page.locator("#timeLab")).toBeHidden();
+ await page.getByText("Everyday duas",{exact:true}).click();
+ await page.getByRole("button",{name:"Food & drink",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Food & drink",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByText("About & religious sources",{exact:true}).click();
+ await page.getByText("Developer tools",{exact:true}).click();
+ await page.getByRole("button",{name:"Open time testing"}).click();
+ await expect(page.locator("#timeLab")).toBeVisible();
+ await page.locator("#timeLabRange").fill("330");
+ await expect(page.locator(".lab-banner")).toBeVisible();
+ await page.locator("#timeLabReset").click();
+ await expect(page.locator(".lab-banner")).toHaveCount(0);
+});
