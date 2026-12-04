@@ -1,3 +1,0 @@
-import type {ClockState} from "./prayer";import type {Plan} from "./journey";
-// Scheduling placeholders only: do not claim that recitation content has migrated.
-export function previewPlans(s:ClockState):Plan[]{const out:Plan[]=[];const add=(id:string,title:string,key:string)=>out.push({id,title,key,kind:"Remembrance"});if(s.current)add("post","After "+(s.current==="Dhuhr"&&s.weekday==="Friday"?"Jumuʿah / Dhuhr":s.current)+" Salah",s.date+"|post-"+s.current);if(["Fajr","Sunrise","Duha"].includes(s.stage))add("morning","Morning adhkar",s.date+"|morning");if(["Asr","Maghrib"].includes(s.stage))add("evening","Evening adhkar",s.date+"|evening");if(["Isha","Tahajjud","Night worship"].includes(s.stage))add("witr","After Witr",s.nightKey+"|after-witr");return out;}

@@ -20,7 +20,11 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    "allowJs": true,
+    "checkJs": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "include": [
     "next-env.d.ts",

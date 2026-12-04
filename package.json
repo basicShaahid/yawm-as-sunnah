@@ -1,6 +1,6 @@
 {
   "name": "yawm-as-sunnah",
-  "version": "15.1.0",
+  "version": "15.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -11,7 +11,9 @@
     "e2e": "playwright test",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "prebuild": "npm run prepare:runtime",
-    "predev": "npm run prepare:runtime"
+    "predev": "npm run prepare:runtime",
+    "check": "npm run typecheck && npm test",
+    "audit": "npm audit --omit=dev"
   },
   "engines": {
     "node": "22.x"
