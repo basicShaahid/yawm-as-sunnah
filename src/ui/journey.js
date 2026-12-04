@@ -1,4 +1,4 @@
-import {dailyOrder,visibleJourney,journeyReady} from '../domain/journey.js';
+import {dailyOrder,visibleJourney,journeyReady} from '../../v15/domain/journey';
 import {prayerGuides,phrases,steps} from '../data/prayer-guide.js';
 // All timing and completion policy lives in the domain module, not markup.
 /** Circular selector: one large action, two supporting actions, no clipped text.

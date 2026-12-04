@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V14.11
+Development release: V15.1
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -195,13 +195,14 @@ background push notifications are not implemented.
 
 9. HOW THE APP IS BUILT (FOR DEVELOPERS)
 ----------------------------------------------------------------
-Technology: HTML, CSS and vanilla JavaScript ES modules.
+Technology: Next.js, React, TypeScript, Adhan, Zod, Motion,
+            Lucide, Zustand and the existing compatibility runtime.
 Hosting:    Vercel (production deploys from GitHub main).
 Storage:    Browser localStorage and sessionStorage.
 Offline:    Service worker and web app manifest.
 
-There is no mandatory backend, account system, npm install or
-application build step in the current repository.
+There is no mandatory backend or account system. Node.js 22 and
+npm dependencies are required for the Next.js build.
 
 File / folder                  Purpose
 index.html                     App shell and reading dialogs
@@ -222,16 +223,17 @@ tests/journey.test.mjs         Automated scheduling tests
 To run locally:
   1. Clone or download the GitHub repository.
   2. Open a terminal in the project folder.
-  3. Run: python -m http.server 8000
-  4. Visit: http://localhost:8000
+  3. Run: npm install, then npm run dev
+  4. Visit: http://localhost:3000
 
 Use a modern browser with JavaScript enabled. Serving via localhost
 or HTTPS is recommended for ES modules, location and PWA features.
 For scheduling tests, run with Node.js (22+ recommended):
-  node tests/journey.test.mjs
+  npm test
+  npm run e2e (after installing Playwright browsers)
 
-When updating production assets, update the service worker cache
-version and test the new behaviour before releasing to main.
+The build bundles the existing application runtime, copies assets
+and generates a versioned service worker. See docs/v15-migration.md.
 
 10. RELIGIOUS CONTENT AND CURRENT LIMITATIONS
 ----------------------------------------------------------------

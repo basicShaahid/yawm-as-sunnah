@@ -6,3 +6,13 @@ playwright-report/
 test-results/
 .env*
 !.env.example
+
+# Generated Next.js runtime and public assets (rebuilt by prepare:runtime)
+/public/yas-runtime.js*
+/public/sw.js
+/public/styles/
+/public/manifest.json
+/public/favicon.svg
+/public/icon.svg
+/public/icon-192.png
+/public/icon-512.png

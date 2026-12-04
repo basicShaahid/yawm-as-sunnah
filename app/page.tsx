@@ -1,1 +1,2 @@
-import Dashboard from "../v15/components/dashboard";export default function Page(){return <Dashboard/>}
+import WorshipApp from "../v15/components/worship-app";
+export default function Page(){return <WorshipApp/>}

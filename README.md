@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V14.11**
+**Your daily Sunnah companion · Development release V15.1**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -77,7 +77,7 @@ Automatic location and custom coordinates can support other locations where a va
 
 ## Developer guide
 
-Static HTML, CSS and vanilla JavaScript ES modules. Vercel deploys production from the GitHub main branch. No npm installation or application build is required.
+Next.js, React and TypeScript with an Adhan prayer engine, typed scheduling, Zod validation, Motion, Lucide and a Zustand-powered dock. The existing reader, Explore, Settings and storage logic run in a bundled compatibility module to retain functionality. Vercel deploys from GitHub main. Install dependencies and build the runtime before serving.
 
 | File or folder | Role |
 |---|---|
@@ -98,18 +98,22 @@ Static HTML, CSS and vanilla JavaScript ES modules. Vercel deploys production fr
 ```bash
 git clone https://github.com/basicShaahid/yawm-as-sunnah.git
 cd yawm-as-sunnah
-python -m http.server 8000
+npm install
+npm run dev
 ```
 
-Open http://localhost:8000. Use a modern browser with JavaScript enabled. HTTPS or localhost is recommended for location access and PWA features.
+Open http://localhost:3000. Use a modern browser with JavaScript enabled. HTTPS or localhost is recommended for location access and PWA features.
 
 Run scheduling tests with Node.js (22+ recommended):
 
 ```bash
-node tests/journey.test.mjs
+npm test
+npm run e2e
 ```
 
-Update the service worker cache version when changing production assets. Test changes before releasing to main.
+The runtime build generates the service worker and cache version from the build assets. Test changes before releasing to main.
+
+See [V15 migration details](docs/v15-migration.md) for the architecture and compatibility boundaries.
 
 ## Religious content and limitations
 
