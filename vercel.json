@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
-  "installCommand": "YAS_CAPTURE_LOCK=1 node scripts/install-locked.mjs",
+  "installCommand": "node scripts/install-locked.mjs",
   "buildCommand": "npm run audit:report && npm run audit:gate && npm test && npm run build",
   "outputDirectory": ".next"
 }

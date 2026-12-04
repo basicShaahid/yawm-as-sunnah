@@ -221,7 +221,7 @@ v15/domain/*.test.ts, tests/   Scheduling and prayer guide tests
 To run locally:
   1. Clone or download the GitHub repository.
   2. Open a terminal in the project folder.
-  3. Run: npm install, then npm run dev
+  3. Run: npm ci, then npm run dev
   4. Visit: http://localhost:3000
 
 Use a modern browser with JavaScript enabled. Serving via localhost

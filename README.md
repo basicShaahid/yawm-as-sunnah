@@ -104,7 +104,7 @@ Next.js, React and TypeScript with an Adhan prayer engine, typed scheduling, Zod
 ```bash
 git clone https://github.com/basicShaahid/yawm-as-sunnah.git
 cd yawm-as-sunnah
-npm install
+npm ci
 npm run dev
 ```
 
@@ -135,4 +135,4 @@ See [Security and privacy](SECURITY.md) for local-data risks, reporting and depe
 
 ## V16.3 release verification
 
-Production uses per-request script nonces, explicit dependency audits, and a security gate for high/critical advisories in both production and development packages. Source-linked recitation, prayer guide and evidence data are now strict TypeScript modules. The UI compatibility runtime remains JavaScript. The GitHub verification workflow tests desktop Chromium and Firefox, mobile Chromium and WebKit, local offline recovery (Chromium/Firefox), navigation, CSP and automated accessibility. Run `npm run build` before `npm run e2e`. Manual physical-device and assistive-technology review remains separate.
+Production uses per-request script nonces, explicit dependency audits, and a security gate for high/critical advisories in both production and development packages. Source-linked recitation, prayer guide and evidence data are now strict TypeScript modules. The UI compatibility runtime remains JavaScript. The committed lockfile and npm ci make dependency installations reproducible. The GitHub verification workflow tests desktop Chromium and Firefox, mobile Chromium and WebKit, local offline recovery (Chromium/Firefox), navigation, CSP and automated accessibility. Run `npm run build` before `npm run e2e`. Manual physical-device and assistive-technology review remains separate.

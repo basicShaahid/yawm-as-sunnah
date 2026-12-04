@@ -1,21 +1,13 @@
 import {spawnSync} from "node:child_process";
-import {existsSync,readFileSync,mkdtempSync,copyFileSync,rmSync} from "node:fs";
-import {tmpdir} from "node:os";
-import {join} from "node:path";
-import {createHash} from "node:crypto";
+import {existsSync,readFileSync} from "node:fs";
 const registry="--registry=https://registry.npmjs.org/";
 function run(args,cwd=process.cwd()){
  const r=spawnSync("npm",[...args,registry,"--prefer-online"],{cwd,encoding:"utf8",timeout:180000,maxBuffer:12*1024*1024});
  if(r.status!==0){console.error("Dependency installation failed: "+args[0]+" ("+String(r.status)+")");console.error((r.stderr||"").slice(-3000));process.exit(1);}
  return r.stdout;
 }
-// First run only: resolve in a clean directory so the lock includes optional
-// packages for every supported platform, not only the current cached machine.
-if(!existsSync("package-lock.json")){
- const tmp=mkdtempSync(join(tmpdir(),"yas-lock-"));
- try{copyFileSync("package.json",join(tmp,"package.json"));run(["install","--package-lock-only","--ignore-scripts","--no-audit"],tmp);copyFileSync(join(tmp,"package-lock.json"),"package-lock.json");}
- finally{rmSync(tmp,{recursive:true,force:true});}
-}
+// A committed lockfile is mandatory: never silently resolve new versions in CI.
+if(!existsSync("package-lock.json"))throw new Error("Missing committed package-lock.json");
 const lock=JSON.parse(readFileSync("package-lock.json","utf8"));
 if(lock.lockfileVersion!==3||!lock.packages?.[""])throw new Error("Expected npm v3 lockfile");
 for(const [name,p] of Object.entries(lock.packages)){
@@ -33,9 +25,3 @@ for(const [name,p] of Object.entries(lock.packages)){
 }
 const out=run(["ci","--json"]);
 try{const result=JSON.parse(out);console.log("INSTALL AUDIT "+JSON.stringify(result.audit?.metadata?.vulnerabilities||result.audit?.vulnerabilities||result.vulnerabilities||null));}catch{console.log("Install completed; no structured installation audit summary.");}
-if(process.env.YAS_CAPTURE_LOCK==="1"){
- const value=JSON.stringify(lock);
- const parts=value.match(/[\s\S]{1,1000}/g)||[];
- console.log("YAS_LOCK_META "+JSON.stringify({parts:parts.length,length:value.length,sha256:createHash("sha256").update(value).digest("hex")}));
- for(let i=0;i<parts.length;i++)console.log("YAS_LOCK_PART "+String(i).padStart(3,"0")+" "+JSON.stringify(parts[i]));
-}
