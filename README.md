@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V16.1**
+**Your daily Sunnah companion · Development release V16.2**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -130,3 +130,5 @@ Latest syntax and selected scheduling/gesture logic checks passed. Physical mobi
 
 ---
 Designed to make relevant worship easier to find, understand and practise, one step at a time.
+
+See [Security and privacy](SECURITY.md) for local-data risks, reporting and dependency audit commands.

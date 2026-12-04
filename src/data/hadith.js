@@ -87,9 +87,10 @@ export async function fetchArabicHadith(n){
  for(const suffix of ['.json','.min.json']){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
   try{
-   const response=await fetch(base+n+suffix,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   const response=await fetch(base+n+suffix,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
    if(!response.ok)continue;
-   const data=await response.json();
+   const raw=await response.text();if(raw.length>100000)continue;
+   const data=JSON.parse(raw);
    const item=data.hadiths?.find(h=>Number(h.hadithnumber)===n&&typeof h.text==='string');
    if(item?.text&&item.text.length<20000){cache.set(n,item.text);return item.text}
   }catch{}finally{clearTimeout(timer)}

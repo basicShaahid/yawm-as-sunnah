@@ -2,6 +2,7 @@ import { calculate, dateParts, addDay, classify } from '../v15/domain/prayer';
 import { cities, regionalMethod, locationSchema } from '../v15/domain/locations';
 import { createElement } from 'react';
 import { JourneyHome } from '../v15/components/journey-home';
+import { httpsLink, validTimezone, safeRoute } from '../v15/domain/security';
 import { readingPreferences, tapCounter } from '../v15/domain/accessibility';
 import { renderDock, renderPage } from '../v15/runtime/react-mount';
 
@@ -33,13 +34,19 @@ const previousLocation=store.get('yas-prefs',{});
 if(!prefs.uaeRegionalDefaultV1){if(prefs.locationMode==='auto'&&prefs.tz==='Asia/Dubai'&&prefs.method==='MWL')prefs.method='UAE';prefs.uaeRegionalDefaultV1=true;}
 if(!prefs.malaysiaRegionalDefaultV1){if(prefs.locationMode==='auto'&&['Asia/Kuala_Lumpur','Asia/Kuching'].includes(prefs.tz)&&prefs.method==='MWL')prefs.method='Malaysia';prefs.malaysiaRegionalDefaultV1=true;}
 if(!previousLocation.locationMode){const legacyDefault=previousLocation.city==='Melbourne'&&previousLocation.lat===-37.8136&&previousLocation.lon===144.9631&&previousLocation.tz==='Australia/Melbourne'&&!Object.keys(previousLocation.manual||{}).length;if(Number.isFinite(previousLocation.lat)&&Number.isFinite(previousLocation.lon)&&!legacyDefault)prefs.locationMode='manual';else prefs={...prefs,city:'Custom',lat:null,lon:null,tz:defaults.tz,locationMode:'unset',manual:{}};}
+prefs.tz=validTimezone(prefs.tz,defaults.tz);
+if(!['auto','manual','unset'].includes(prefs.locationMode))prefs.locationMode='unset';
 // Saudi evening Isha uses the Hijri date after sunset; moon-sighting differences can be overridden.
 function calc(date,p){const invalid={Fajr:NaN,Sunrise:NaN,Dhuhr:NaN,Asr:NaN,Maghrib:NaN,Isha:NaN,valid:false,approximate:false};if(p.locationMode==='unset'||!Number.isFinite(p.lat)||!Number.isFinite(p.lon))return invalid;const checked=locationSchema.safeParse({city:p.city,lat:p.lat,lon:p.lon,tz:p.tz,method:p.method,asr:Number(p.asr),mode:p.locationMode,hijriOffset:Number(p.hijriOffset||0),manual:p.manual||{}});if(!checked.success)return invalid;try{return {...calculate(date,checked.data),approximate:Math.abs(p.lat)>48}}catch{return invalid}}
 function fmt(m){if(!Number.isFinite(m))return '—';m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`;}
 function clock(m){return fmt(m).split(' ')[0]+' '+fmt(m).split(' ')[1]}
 function hijri(date){try{const x=new Date(addDay(date,+prefs.hijriOffset)+'T12:00:00Z');return new Intl.DateTimeFormat('en-u-ca-islamic-civil',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(x);}catch{return 'Hijri date unavailable';}}
 function state(now=new Date()){let l=dateParts(now,prefs.tz);if(previewTime&&arguments.length===0){l={date:previewTime.date,min:previewTime.min,weekday:new Date(previewTime.date+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})};}const t=calc(l.date,prefs),prev=calc(addDay(l.date,-1),prefs),next=calc(addDay(l.date,1),prefs),m=l.min;const core=classify(l.date,m,t,prev,next);const last=prev.Maghrib-1440+(1440-prev.Maghrib+t.Fajr)*2/3,tonight=t.Maghrib+(1440-t.Maghrib+next.Fajr)*2/3,friday=l.weekday==='Friday'&&m<t.Maghrib||l.weekday==='Thursday'&&m>=t.Maghrib;return {...core,...l,t,prev,next,last,tonight,friday,hijriDate:hijri(m>=t.Maghrib?addDay(l.date,1):l.date)};}
-const source=(book,num)=>book==='ahmad'||book==='nasaikubra'?`<a class="source" href="${db.find(d=>d.book===book&&d.num===num)?.sourceUrl||'#'}" target="_blank" rel="noopener">${refs[book]} ${num} ↗</a>`:book==='quran'?`<span class="source">Qur’an ${escapeHtml(num)}</span>`:`<a class="source" href="https://sunnah.com/${book}:${num}" target="_blank" rel="noopener">${refs[book]} ${num} ↗</a>`;
+const source=(book,num)=>{
+ if(book==='quran')return '<span class="source">Qur’an '+escapeHtml(num)+'</span>';
+ const url=book==='ahmad'||book==='nasaikubra'?db.find(d=>d.book===book&&d.num===num)?.sourceUrl:'https://sunnah.com/'+encodeURIComponent(book)+':'+encodeURIComponent(num);
+ return '<a class="source" href="'+escapeHtml(httpsLink(url))+'" target="_blank" rel="noopener noreferrer">'+escapeHtml((refs[book]||book)+' '+num)+' ↗</a>';
+};
 const task=(id,title,desc,kind,items=[],ref=null,night=false)=>({id,title,desc,kind,items,ref,night});
 const raw={Fajr:'2 before',Dhuhr:'2 or 4 before; 2 after',Asr:'Voluntary before (details differ)',Maghrib:'2 after',Isha:'2 after'};const fard={Fajr:2,Dhuhr:4,Asr:4,Maghrib:3,Isha:4};
 function basePrayerTasks(p,s){const j=p==='Dhuhr'&&s.weekday==='Friday';return [task(p+'-adhan','When the Adhan is heard','Respond to the call; read the supplication after it.','Recommended',['adhan']),...(p==='Fajr'||p==='Dhuhr'?[task(p+'-before',p==='Fajr'?'2 Sunnah rakʿahs before Fajr':'Sunnah before Dhuhr',j?'Jumuʿah arrangements differ; see Friday guidance.':raw[p],'Recommended',[],['muslim','728a'])]:[]),task(p+'-fard',j?'Jumuʿah / Dhuhr':p+' prayer',j?'Attend Jumuʿah if required of you; otherwise pray Dhuhr.':`${fard[p]} obligatory rakʿahs. Pray within its time; do not delay unnecessarily.`,'Obligatory when applicable',[],['bukhari','46']),task(p+'-post','Post-'+p+' adhkar','After completing the obligatory prayer, not merely when its time starts.','Recommended',post),...(['Dhuhr','Maghrib','Isha'].includes(p)?[task(p+'-after','Sunnah after '+p,j?'Follow your Jumuʿah guidance.':'2 rakʿahs; other reported variations exist.','Recommended',[],['muslim','728a'])]:[])];}
@@ -121,7 +128,7 @@ function proofHTML(book,num,d=null){
 }
 function learningHTML(d){
  const e=evidenceFor(d);
- return '<details class="learn-more"><summary>Meaning, occasion & evidence</summary><p class="small"><b>When:</b> '+escapeHtml(d.note)+'</p>'+(e.note?'<p><b>Published evidence summary:</b> '+escapeHtml(e.note)+'</p>':'')+'<p>'+source(d.book,d.num)+'</p>'+proofHTML(d.book,d.num,d)+'<div class="evidence-links">'+e.links.map(l=>'<p><a href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+' ↗</a></p>').join('')+'</div><p class="small">'+(e.checked?'Reference cross-checked in V13.4.':'Further entry-level source checking pending.')+' Linked publications are not an endorsement or scholarly approval of this application.</p></details>';
+ return '<details class="learn-more"><summary>Meaning, occasion & evidence</summary><p class="small"><b>When:</b> '+escapeHtml(d.note)+'</p>'+(e.note?'<p><b>Published evidence summary:</b> '+escapeHtml(e.note)+'</p>':'')+'<p>'+source(d.book,d.num)+'</p>'+proofHTML(d.book,d.num,d)+'<div class="evidence-links">'+e.links.map(l=>'<p><a href="'+escapeHtml(httpsLink(l.url))+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+' ↗</a></p>').join('')+'</div><p class="small">'+(e.checked?'Reference cross-checked in V13.4.':'Further entry-level source checking pending.')+' Linked publications are not an endorsement or scholarly approval of this application.</p></details>';
 }
 function intentHTML(){return ''; }
 function filterIntent(tasks){return tasks;}
@@ -689,7 +696,7 @@ const v138CloseReader=closeReader;closeReader=function(){
 // and prayer state remain unchanged. Reading overlays retain their own Back.
 const navRoutes={Today:'home',Explore:'explore',Duas:'duas',Saved:'saved',Settings:'settings',Salah:'prayer-guide',Calendar:'calendar'};
 const navPages=Object.fromEntries(Object.entries(navRoutes).map(([k,v])=>[v,k]));
-const routePage=()=>navPages[location.hash.slice(1)]||'Today';
+const routePage=()=>safeRoute(navPages,location.hash,'Today');
 let navCurrent=null,navRestoring=false,navScroll={};
 page=routePage();
 const v139Render=render;

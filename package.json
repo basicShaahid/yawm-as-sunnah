@@ -1,6 +1,6 @@
 {
   "name": "yawm-as-sunnah",
-  "version": "16.1.0",
+  "version": "16.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,7 +13,9 @@
     "prebuild": "npm run prepare:runtime",
     "predev": "npm run prepare:runtime",
     "check": "npm run typecheck && npm test",
-    "audit": "npm audit --omit=dev"
+    "audit": "npm audit --omit=dev",
+    "audit:report": "node scripts/audit-dependencies.mjs && node scripts/audit-dependencies.mjs --production",
+    "audit:gate": "node scripts/audit-dependencies.mjs --production --gate"
   },
   "engines": {
     "node": "22.x"
