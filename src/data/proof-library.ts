@@ -1,5 +1,6 @@
 // Classical Arabic from https://github.com/fawazahmed0/hadith-api (v1). Muslim numbering matched using arabicnumber. No third-party English translation copied.
-export const proofRecords={
+export type ProofRecord={arab:string;id:number|string};
+export const proofRecords:Record<string,ProofRecord>={
   "muslim:591": {
     "arab": "حَدَّثَنَا دَاوُدُ بْنُ رُشَيْدٍ، حَدَّثَنَا الْوَلِيدُ، عَنِ الأَوْزَاعِيِّ، عَنْ أَبِي عَمَّارٍ، - اسْمُهُ شَدَّادُ بْنُ عَبْدِ اللَّهِ - عَنْ أَبِي أَسْمَاءَ، عَنْ ثَوْبَانَ، قَالَ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم إِذَا انْصَرَفَ مِنْ صَلاَتِهِ اسْتَغْفَرَ ثَلاَثًا وَقَالَ ‏ \"‏ اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ ذَا الْجَلاَلِ وَالإِكْرَامِ ‏\"‏ ‏.‏ قَالَ الْوَلِيدُ فَقُلْتُ لِلأَوْزَاعِيِّ كَيْفَ الاِسْتِغْفَارُ قَالَ تَقُولُ أَسْتَغْفِرُ اللَّهَ أَسْتَغْفِرُ اللَّهَ ‏.‏",
     "id": 1334
@@ -85,4 +86,4 @@ export const proofRecords={
     "id": 1180
   }
 };
-export function localProof(book,num){return proofRecords[book+':'+num]||null;}
+export function localProof(book:string,num:string|number):ProofRecord|null{const key=book+':'+num;return Object.hasOwn(proofRecords,key)?proofRecords[key]:null;}

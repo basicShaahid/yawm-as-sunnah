@@ -34,7 +34,9 @@
     "app/**/*.tsx",
     "v15/**/*.ts",
     "v15/**/*.tsx",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "proxy.ts",
+    "src/data/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -1,6 +1,6 @@
 "use client";
 import Script from "next/script";
-export default function WorshipApp(){return <>
+export default function WorshipApp({nonce}:{nonce?:string}){return <>
  <div className="welcome-splash" role="region" aria-label="Welcome to Yawm as-Sunnah"><div><img src="/favicon.svg" alt=""/><p lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ</p><strong>Welcome to Yawm as-Sunnah</strong></div></div>
  <div className="shell"><header><div className="brand"><div className="mark" aria-hidden="true">☾</div><div><b>Yawm as-Sunnah</b><div className="eyebrow" style={{letterSpacing:"1.2px"}}>A day following the Sunnah</div></div></div></header>
  <aside id="prayerReminder" className="prayer-reminder" hidden><div role="status"><strong></strong><div className="reminder-body small"></div></div><button className="secondary" id="dismissReminder" aria-label="Dismiss prayer reminder">×</button></aside>
@@ -11,5 +11,5 @@ export default function WorshipApp(){return <>
  <dialog id="exploreViewer" aria-label="Explore reading view"><div className="explore-viewer-top"><button type="button" className="secondary" id="exploreClose">‹ Explore</button><strong>Read &amp; discover</strong><span id="exploreViewerIndex" className="small">1 / 1</span></div><div id="exploreViewerScroll" tabIndex={0} aria-label="Read the current Explore item"></div><div className="explore-viewer-bottom"><button type="button" className="secondary" id="explorePrev">‹ Previous</button><span>Swipe at the end</span><button type="button" className="secondary" id="exploreNext">Next ›</button></div></dialog>
  <dialog id="journeyGuide" aria-label="Learn the prayer"><div className="explore-viewer-top"><button className="secondary" type="button" id="journeyGuideClose">‹ Home</button><strong>Learn before Salah</strong><span></span></div><div id="journeyGuideBody"></div></dialog>
  <div id="yas-runtime-error" role="alert" hidden>Could not load the app. Please <a href="/">reload the application</a>.</div>
- <Script src="/yas-runtime.js" strategy="afterInteractive" onError={()=>{document.querySelector(".welcome-splash")?.remove();document.getElementById("yas-runtime-error")?.removeAttribute("hidden")}}/>
+ <Script nonce={nonce} src="/yas-runtime.js" strategy="afterInteractive" onError={()=>{document.querySelector(".welcome-splash")?.remove();document.getElementById("yas-runtime-error")?.removeAttribute("hidden")}}/>
  </>}

@@ -3,7 +3,7 @@
 const base='https://lifewithallah.com/dhikr-dua/main-adhkar/';
 const after=base+'after-salah/',morning=base+'morning/',evening=base+'evening/';
 const timing='https://lifewithallah.com/articles/morning-evening/what-are-the-morning-and-evening-adhkar/';
-const checked={
+const checked:Record<string,readonly [string,string,string]>={
  forgive:['After Salah',after,'Thawban reports seeking forgiveness three times after prayer (Muslim 591).'],
  peace:['After Salah',after,'The same report follows the forgiveness with this supplication (Muslim 591).'],
  noWithholder:['After Salah',after,'Al-Mughirah reports this remembrance following obligatory prayer (Bukhari 844).'],
@@ -13,8 +13,9 @@ const checked={
  takbir34set:['After Salah',after,'Muslim 596 reports the 33/33/34 form.'],
  knowledge:['Qur’an 20:114','https://quran.com/20/114','A Qur’anic request for increased knowledge; no specific exam-time count is assigned.']
 };
-export function evidenceFor(d){
- const links=[],item=checked[d.id];
+export type EvidenceInput={id:string;book:string;num:string;cat:string};
+export function evidenceFor(d:EvidenceInput){
+ const links:{label:string;url:string}[]=[],item=Object.hasOwn(checked,d.id)?checked[d.id]:undefined;
  if(item)links.push({label:item[0],url:item[1]});
  if(d.book==='quran'&&/^\d+:\d+(?:[–-]\d+)?$/.test(d.num))links.push({label:'Read verse and tafsir on Quran.com',url:'https://quran.com/'+d.num.replace(':','/').replace('–','-')});
  if(d.cat==='Morning / evening'||d.cat==='Morning'||d.cat==='Evening'){

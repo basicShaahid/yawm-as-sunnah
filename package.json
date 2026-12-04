@@ -1,6 +1,6 @@
 {
   "name": "yawm-as-sunnah",
-  "version": "16.2.0",
+  "version": "16.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,7 @@
     "check": "npm run typecheck && npm test",
     "audit": "npm audit --omit=dev",
     "audit:report": "node scripts/audit-dependencies.mjs && node scripts/audit-dependencies.mjs --production",
-    "audit:gate": "node scripts/audit-dependencies.mjs --production --gate"
+    "audit:gate": "node scripts/audit-dependencies.mjs --gate && node scripts/audit-dependencies.mjs --production --gate"
   },
   "engines": {
     "node": "22.x"
@@ -40,6 +40,7 @@
     "postcss": "^8.0.0",
     "vitest": "^3.2.0",
     "@playwright/test": "^1.51.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "@axe-core/playwright": "^4.10.2"
   }
 }

@@ -1,6 +1,7 @@
 // Curated references: original English summaries, not copied translations.
 // Only Sahih al-Bukhari IDs cross-checked against Sunnah.com are included.
-export const teachings=[
+export type Teaching={n:number;title:string;summary:string;stages:string[];tags:string};
+export const teachings:Teaching[]=[
   {
     "n": 1145,
     "title": "The final third of the night",
@@ -80,23 +81,24 @@ export const teachings=[
 // The public dataset provides Arabic on demand; no random API selection or invented grades.
 // Validate the collection's numbered record and render as text, never external HTML.
 const base='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/';
-const cache=new Map();
-export async function fetchArabicHadith(n){
+const cache=new Map<number,string>();
+export async function fetchArabicHadith(n:number):Promise<string>{
  if(!teachings.some(h=>h.n===n))throw new Error('Unknown reference');
- if(cache.has(n))return cache.get(n);
+ const cached=cache.get(n);if(cached!==undefined)return cached;
  for(const suffix of ['.json','.min.json']){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
   try{
    const response=await fetch(base+n+suffix,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
    if(!response.ok)continue;
    const raw=await response.text();if(raw.length>100000)continue;
-   const data=JSON.parse(raw);
-   const item=data.hadiths?.find(h=>Number(h.hadithnumber)===n&&typeof h.text==='string');
+   const data:unknown=JSON.parse(raw);
+   if(!data||typeof data!=='object'||!('hadiths' in data)||!Array.isArray(data.hadiths))continue;
+   const item=data.hadiths.find((h:unknown):h is {hadithnumber:number|string;text:string}=>!!h&&typeof h==='object'&&'hadithnumber' in h&&'text' in h&&(typeof h.hadithnumber==='number'||typeof h.hadithnumber==='string')&&Number(h.hadithnumber)===n&&typeof h.text==='string');
    if(item?.text&&item.text.length<20000){cache.set(n,item.text);return item.text}
   }catch{}finally{clearTimeout(timer)}
  }
  throw new Error('Hadith text unavailable');
 }
-export function orderedTeachings(stage,search=false){
+export function orderedTeachings(stage:string,search=false){
  return [...teachings].filter(h=>search||!h.stages.length||h.stages.includes(stage)).sort((a,b)=>Number(b.stages.includes(stage))-Number(a.stages.includes(stage)));
 }

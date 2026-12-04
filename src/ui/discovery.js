@@ -1,7 +1,7 @@
 // Standalone catalog and discovery UI. The calling app supplies the existing prayer model,
 // recitation database, and reader. No new religious timing rules are inferred here.
 import {categoryIcon} from './category-icons.js';
-import {orderedTeachings} from '../data/hadith.js';
+import {orderedTeachings} from '../data/hadith.ts';
 
 const definitions=[
  ['Main adhkar','Morning adhkar',d=>['Morning','Morning / evening'].includes(d.cat)],

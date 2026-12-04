@@ -7,7 +7,7 @@ test("V16 setup, occasion navigation and simulator",async({page})=>{
  await page.getByRole("button",{name:"Use this city"}).click();
  await expect(page.getByRole("region",{name:"Current worship period"})).toBeVisible();
  await expect(page.locator("body")).toHaveClass(/quiet-motion/);
- await expect(page.locator("body")).toHaveCSS("--arab","42px");
+ await expect(page.locator("html")).toHaveCSS("--arab","42px");
  await expect(page.locator("#timeLab")).toBeHidden();
  await page.getByText("Everyday duas",{exact:true}).click();
  await page.getByRole("button",{name:"Food & drink",exact:true}).click();
