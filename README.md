@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V16.0**
+**Your daily Sunnah companion · Development release V16.1**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -56,7 +56,7 @@ Friday guidance covers Jumu'ah / Dhuhr as applicable. Waking and sleeping adhkar
 | Saved | Bookmarked duas |
 | Settings | Location, prayer calculations, reader, tasbih, appearance, reminders and local data |
 
-The reader includes Arabic, transliteration, English meaning and references where available. Guided collections use a digital tasbih counter. Vertical swipes at reading boundaries move between recitations; inward edge swipes return from reading screens. The mobile navigation dock compacts on downward scrolling and expands on upward scrolling. Desktop navigation stays stable.
+The reader includes Arabic, transliteration, English meaning and references where available. Guided collections use a digital tasbih counter. Use the Next and Previous buttons to move between recitations; inward edge swipes return from reading screens. The mobile navigation dock compacts on downward scrolling and expands on upward scrolling. Desktop navigation stays stable.
 
 ## Prayer times and locations
 
@@ -77,7 +77,7 @@ Automatic location and custom coordinates can support other locations where a va
 
 ## V16 accessibility
 
-Home prioritises the current period and worship actions. Expand today's prayer times or everyday duas as needed. First-time visitors can select a city directly on Home. Easy reading mode enlarges Arabic, uses a tap counter and reduces motion without changing the saved standard reading preferences. Enable the time simulator from Settings → About & religious sources → Developer tools. Preview worship remains separate from real records.
+Home prioritises the current period and worship actions. Expand today's prayer times or everyday duas as needed. First-time visitors can select a city directly on Home. The reader uses large Arabic text, a tap counter with undo, and large navigation buttons by default. Decorative motion is off by default and may be enabled independently in Settings. Enable the time simulator from Settings → About & religious sources → Developer tools. Preview worship remains separate from real records.
 
 ## Developer guide
 

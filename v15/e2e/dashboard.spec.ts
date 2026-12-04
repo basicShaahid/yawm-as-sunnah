@@ -1,13 +1,13 @@
 import {test,expect} from "@playwright/test";
-test("V16 setup, easy mode, occasion navigation and simulator",async({page})=>{
+test("V16 setup, occasion navigation and simulator",async({page})=>{
  await page.goto("/");
  await expect(page.getByText("Set your prayer location")).toBeVisible();
  await page.getByText("Choose a city instead",{exact:true}).click();
  await page.locator("#v16City").selectOption("Dubai");
  await page.getByRole("button",{name:"Use this city"}).click();
  await expect(page.getByRole("region",{name:"Current worship period"})).toBeVisible();
- await page.getByRole("button",{name:"Easy reading mode"}).click();
- await expect(page.locator("body")).toHaveClass(/easy-mode/);
+ await expect(page.locator("body")).toHaveClass(/quiet-motion/);
+ await expect(page.locator("body")).toHaveCSS("--arab","42px");
  await expect(page.locator("#timeLab")).toBeHidden();
  await page.getByText("Everyday duas",{exact:true}).click();
  await page.getByRole("button",{name:"Food & drink",exact:true}).click();

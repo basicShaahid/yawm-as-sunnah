@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V16.0
+Development release: V16.1
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -134,12 +134,9 @@ SETTINGS
 6. READING, TASBIH AND NAVIGATION
 ----------------------------------------------------------------
 - Read & recite opens the dedicated recitation reader.
-- Use the separate digital beads to count repetitions. Slide down
-  to add a count and up to undo; counts are bounded.
-- Guided Home collections require the displayed count before
-  advancing. Library reader counter options can be changed.
-- Use Next / Previous, or vertical swipes at the reading boundary
-  when swipe navigation is enabled. Long texts scroll normally.
+- Tap once after each recitation. Undo corrects accidental taps.
+- Guided collections require the displayed count before advancing.
+- Use Next / Previous to navigate. Long texts scroll normally.
 - Swipe inward from a screen edge to go back within reading
   screens or dua categories. Horizontal swipes on main pages
   switch tabs. Back buttons remain available.
@@ -255,7 +252,7 @@ Yawm as-Sunnah is designed to make relevant worship easier to
 find, understand and practise, one step at a time.
 ================================================================
 
-V16: Home prioritises current worship. Easy reading mode uses larger
-Arabic, larger controls and a tap counter; turn it off to restore prior
-preferences. Everyday duas and the timetable are expandable. Enable the
+V16.1: Home prioritises current worship. Reading uses larger Arabic,
+larger controls and a tap counter by default. Decorative motion is
+optional in Settings. Everyday duas and the timetable are expandable. Enable the
 time simulator in Settings > About & religious sources > Developer tools.
