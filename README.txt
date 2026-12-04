@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V15.1
+Development release: V15.2
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
@@ -205,11 +205,12 @@ There is no mandatory backend or account system. Node.js 22 and
 npm dependencies are required for the Next.js build.
 
 File / folder                  Purpose
-index.html                     App shell and reading dialogs
+app/                           Next.js routes and application shell
 src/app.js                     Clock, prayer calculations, state,
                                event handling, gestures and routing
-src/domain/journey.js          Time-based worship selection and order
-src/ui/journey.js              Home circles and prayer guide rendering
+v15/domain/                    Typed prayer calculations and scheduling
+v15/components/                React home and shell
+src/ui/prayer-guide.js         Prayer guide presentation
 src/ui/discovery.js            Explore and dua library presentation
 src/ui/settings.js             Settings presentation
 src/data/                     Recitations, hadith, prayer guidance,
@@ -217,8 +218,8 @@ src/data/                     Recitations, hadith, prayer guidance,
 styles/                       Responsive layouts, themes, animations
                                and navigation dock
 manifest.json                 Installable web app configuration
-sw.js                         Versioned offline cache
-tests/journey.test.mjs         Automated scheduling tests
+scripts/prepare-runtime.mjs    Bundles assets and generates offline cache
+v15/domain/*.test.ts, tests/   Scheduling and prayer guide tests
 
 To run locally:
   1. Clone or download the GitHub repository.
@@ -229,7 +230,7 @@ To run locally:
 Use a modern browser with JavaScript enabled. Serving via localhost
 or HTTPS is recommended for ES modules, location and PWA features.
 For scheduling tests, run with Node.js (22+ recommended):
-  npm test
+  npm run check
   npm run e2e (after installing Playwright browsers)
 
 The build bundles the existing application runtime, copies assets

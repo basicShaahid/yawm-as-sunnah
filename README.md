@@ -1,6 +1,6 @@
 # Yawm as-Sunnah
 
-**Your daily Sunnah companion · Development release V15.1**
+**Your daily Sunnah companion · Development release V15.2**
 
 [Open the web app](https://yawm-as-sunnah.vercel.app) · [Full plain-text guide](README.txt) · [Development history](docs/development-history.md)
 
@@ -81,17 +81,19 @@ Next.js, React and TypeScript with an Adhan prayer engine, typed scheduling, Zod
 
 | File or folder | Role |
 |---|---|
-| `index.html` | App shell and reading dialogs |
-| `src/app.js` | Prayer calculations, clock, state, routing and events |
-| `src/domain/journey.js` | Worship scheduling and priority rules |
-| `src/ui/journey.js` | Home circles and prayer guides |
+| `app/` | Next.js routes and metadata |
+| `src/app.js` | Compatibility runtime for reader, state, routing and events |
+| `v15/domain/` | Typed prayer calculations, locations and worship scheduling |
+| `v15/components/` | React home and shell |
+| `src/ui/prayer-guide.js` | Prayer guide presentation |
 | `src/ui/discovery.js` | Explore and dua library |
 | `src/ui/settings.js` | Settings interface |
 | `src/data/` | Religious content and evidence |
 | `styles/` | Responsive design, themes and navigation |
 | `manifest.json` | PWA configuration |
-| `sw.js` | Versioned offline cache |
-| `tests/journey.test.mjs` | Scheduling tests |
+| `scripts/prepare-runtime.mjs` | Bundles runtime, copies assets and generates the service worker |
+| `v15/domain/*.test.ts`, `tests/` | Scheduling and prayer guide regression tests |
+| `v15/e2e/` | Browser tests |
 
 ### Run locally
 
@@ -107,11 +109,12 @@ Open http://localhost:3000. Use a modern browser with JavaScript enabled. HTTPS 
 Run scheduling tests with Node.js (22+ recommended):
 
 ```bash
-npm test
+npm run check
+npx playwright install
 npm run e2e
 ```
 
-The runtime build generates the service worker and cache version from the build assets. Test changes before releasing to main.
+Vercel runs unit tests before its Next.js build. Use `npm run audit` to inspect production dependency advisories. The runtime build generates the service worker and cache version from the build assets. Test changes before releasing to main.
 
 See [V15 migration details](docs/v15-migration.md) for the architecture and compatibility boundaries.
 
