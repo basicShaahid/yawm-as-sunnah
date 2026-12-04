@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
-      - run: node scripts/install-locked.mjs
+      - run: YAS_CAPTURE_LOCK=1 node scripts/install-locked.mjs
       - run: npm run audit:report && npm run audit:gate
       - run: npm run check && npm run build
       - run: npx playwright install --with-deps chromium firefox webkit

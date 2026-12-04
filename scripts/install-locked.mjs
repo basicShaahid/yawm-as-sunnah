@@ -20,8 +20,16 @@ const lock=JSON.parse(readFileSync("package-lock.json","utf8"));
 if(lock.lockfileVersion!==3||!lock.packages?.[""])throw new Error("Expected npm v3 lockfile");
 for(const [name,p] of Object.entries(lock.packages)){
  if(!name)continue;
- if(!p.resolved||!p.integrity||!/^https:\/\/registry\.npmjs\.org\//.test(p.resolved))throw new Error("Non-registry or unverified package: "+name);
- const u=new URL(p.resolved);if(u.username||u.password||u.search||u.hash)throw new Error("Unexpected registry URL");
+ // npm marks dependencies bundled inside a parent tarball as inBundle.
+ // Those bytes are covered by the integrity of the nearest downloaded parent.
+ let checked=p,parent=name;
+ if(p.inBundle===true&&!p.resolved&&!p.integrity){
+  while(checked?.inBundle===true&&parent.includes("/node_modules/")){
+   parent=parent.slice(0,parent.lastIndexOf("/node_modules/"));checked=lock.packages[parent];
+  }
+ }
+ if(!checked?.resolved||!checked.integrity||!/^https:\/\/registry\.npmjs\.org\//.test(checked.resolved)||p.link)throw new Error("Non-registry or unverified package: "+name);
+ const u=new URL(checked.resolved);if(u.username||u.password||u.search||u.hash)throw new Error("Unexpected registry URL");
 }
 const out=run(["ci","--json"]);
 try{const result=JSON.parse(out);console.log("INSTALL AUDIT "+JSON.stringify(result.audit?.metadata?.vulnerabilities||result.audit?.vulnerabilities||result.vulnerabilities||null));}catch{console.log("Install completed; no structured installation audit summary.");}
