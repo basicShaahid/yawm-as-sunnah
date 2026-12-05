@@ -19,6 +19,11 @@ test("V16 setup, occasion navigation and simulator",async({page})=>{
  await expect(page.locator("#timeLab")).toBeVisible();
  await page.locator("#timeLabRange").fill("330");
  await expect(page.locator(".lab-banner")).toBeVisible();
+ const before=await page.evaluate(()=>({done:localStorage.getItem("yas-done"),counts:localStorage.getItem("yas-counts"),saved:localStorage.getItem("yas-favorites"),session:sessionStorage.getItem("yas-v13-session")}));
+ // The preview has independent progress; confirm a suggested prayer, if present.
+ const confirm=page.locator("[data-journey-done]").first();
+ if(await confirm.isVisible())await confirm.click();
+ expect(await page.evaluate(()=>({done:localStorage.getItem("yas-done"),counts:localStorage.getItem("yas-counts"),saved:localStorage.getItem("yas-favorites"),session:sessionStorage.getItem("yas-v13-session")}))).toEqual(before);
  await page.locator("#timeLabReset").click();
  await expect(page.locator(".lab-banner")).toHaveCount(0);
 });

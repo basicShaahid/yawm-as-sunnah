@@ -12,7 +12,12 @@ test("production response uses unique nonces and blocks inline injection",async(
  const first=await request.get("/"),second=await request.get("/");
  const one=first.headers()["content-security-policy"],two=second.headers()["content-security-policy"];
  expect(one).toContain("script-src 'self' 'nonce-");
- expect(one.split(";").find(x=>x.startsWith("script-src "))).not.toContain("unsafe-inline");
+ const directives=new Map(one.split(";").map(value=>value.trim().split(/\s+/)).filter(parts=>parts[0]).map(([name,...values])=>[name,values] as const));
+ const scripts=directives.get("script-src");
+ expect(scripts).toBeDefined();
+ expect(scripts).not.toContain("'unsafe-inline'");
+ expect(scripts).not.toContain("'unsafe-eval'");
+ expect(directives.get("script-src-attr")).toEqual(["'none'"]);
  expect(one).not.toBe(two);
  expect(first.headers()["x-frame-options"]).toBe("DENY");
  expect(first.headers()["x-content-type-options"]).toBe("nosniff");
@@ -21,7 +26,22 @@ test("production response uses unique nonces and blocks inline injection",async(
  expect(nonce).toBeTruthy();
  expect(await first.text()).toContain('nonce="'+nonce+'"');
  await setup(page);
- await page.evaluate(()=>{const script=document.createElement("script");script.textContent="window.__yasUnsafeInlineExecuted = true";document.head.append(script);});
+ // Confirm a correctly nonced script executes, so a missing marker cannot
+ // accidentally pass if the browser is not executing scripts at all.
+ await page.evaluate(()=>{
+  const nonce=document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+  if(!nonce)throw new Error("Missing document nonce");
+  const script=document.createElement("script");script.nonce=nonce;script.textContent="window.__yasNonceControl = true";document.head.append(script);
+ });
+ expect(await page.evaluate(()=>Reflect.get(window,"__yasNonceControl"))).toBe(true);
+ await page.evaluate(()=>{
+  Reflect.set(window,"__yasCspViolations",[]);
+  document.addEventListener("securitypolicyviolation",event=>{
+   if(event.blockedURI==="inline")Reflect.get(window,"__yasCspViolations").push(event.effectiveDirective);
+  });
+  const script=document.createElement("script");script.textContent="window.__yasUnsafeInlineExecuted = true";document.head.append(script);
+ });
+ await expect.poll(()=>page.evaluate(()=>Reflect.get(window,"__yasCspViolations"))).toContain("script-src-elem");
  expect(await page.evaluate(()=>Reflect.get(window,"__yasUnsafeInlineExecuted"))).toBeUndefined();
 });
 test("local prayer location and dua library survive offline reload",async({page,context,browserName})=>{

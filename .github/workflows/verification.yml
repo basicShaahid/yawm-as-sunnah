@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -22,7 +23,8 @@ jobs:
       - run: node scripts/install-locked.mjs
       - run: npm run audit:report && npm run audit:gate
       - run: npm run check && npm run build
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install browser dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run e2e
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()

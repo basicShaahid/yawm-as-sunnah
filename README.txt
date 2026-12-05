@@ -1,6 +1,6 @@
 YAWM AS-SUNNAH
 Your daily Sunnah companion
-Development release: V16.3
+Development release: V16.4
 ================================================================
 
 Website: https://yawm-as-sunnah.vercel.app
