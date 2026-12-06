@@ -3,6 +3,7 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Set your prayer location")).toBeVisible();
     await page.getByText("Choose a city instead", { exact: true }).click();
+    await expect(page.locator('#v16City option[value="Dubai"]')).toHaveText("UAE - Dubai");
     await page.locator("#v16City").selectOption("Dubai");
     await page.getByRole("button", { name: "Use this city" }).click();
     await expect(page.getByRole("region", { name: "Current worship period" })).toBeVisible();
@@ -50,6 +51,9 @@ test("location simulator preserves the saved location and worship data", async (
     await page.getByText("Developer tools", { exact: true }).click();
     await page.getByRole("button", { name: "Open time testing" }).click();
     const saved = await page.evaluate(() => localStorage.getItem("yas-prefs"));
+    await expect(page.locator('#timeLabCity option[value="Riyadh"]')).toHaveText(
+        "Saudi Arabia - Riyadh",
+    );
     await page.locator("#timeLabCity").selectOption("Riyadh");
     await expect(page.locator("#timeLabZone")).toContainText("Asia/Riyadh");
     await expect(page.locator(".lab-banner")).toBeVisible();

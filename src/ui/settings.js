@@ -1,3 +1,5 @@
+import { cityOptions } from "../../v15/domain/locations";
+
 // Settings presentation only. Keep existing field IDs and form IDs so the
 // application's established validation, save handlers and private storage still work.
 const icons = {
@@ -74,7 +76,7 @@ export function renderSettings({
         e(locationMessage) +
         '</p><p class="setting-help">Automatic location requests permission on both phone and computer. If blocked, enable Location in browser site settings and try again. Manual city selection disables automatic updates.</p>' +
         field("city", "Location", [
-            ...Object.keys(cities).map((c) => [c, c]),
+            ...cityOptions.filter(([city]) => Object.hasOwn(cities, city)),
             ["Custom", "Custom location"],
         ]) +
         '<details class="settings-advanced"><summary>Advanced prayer settings</summary><h3>Coordinates and timezone</h3><div class="settings-pair"><div class="setting-field"><label for="lat">Latitude</label><input id="lat" type="number" min="-89.9" max="89.9" step="any" value="' +

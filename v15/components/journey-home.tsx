@@ -19,6 +19,7 @@ import {
     type Plan,
 } from "../domain/journey";
 import { names, type ClockState } from "../domain/prayer";
+import { cityLabel } from "../domain/locations";
 type Props = {
     s: ClockState;
     items: JourneyItem[];
@@ -269,7 +270,9 @@ export function JourneyHome({
                         <select id="v16City" defaultValue="">
                             <option value="">Select a city</option>
                             {cityNames.map((city) => (
-                                <option key={city}>{city}</option>
+                                <option key={city} value={city}>
+                                    {cityLabel(city)}
+                                </option>
                             ))}
                         </select>
                         <button type="button" className="primary" data-v16-city="" disabled>

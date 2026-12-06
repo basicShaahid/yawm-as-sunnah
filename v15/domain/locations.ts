@@ -1,4 +1,5 @@
-import { providerZones } from "./provider-zones";
+import { providerZone, providerZones } from "./provider-zones";
+import { timetableCountries } from "./timetable-countries";
 import { z } from "zod";
 export const cities: Record<string, readonly [number, number, string]> = Object.fromEntries(
     Object.entries(providerZones).map(([city, zone]) => [
@@ -6,6 +7,17 @@ export const cities: Record<string, readonly [number, number, string]> = Object.
         [zone.latitude, zone.longitude, zone.timezone] as const,
     ]),
 );
+// Keep city keys stable for saved preferences and provider requests.
+export function cityLabel(city: string): string {
+    const zone = providerZone(city);
+    const country = timetableCountries.find((entry) => entry.code === zone?.country);
+    return country ? country.name + " - " + city : city;
+}
+
+export const cityOptions: ReadonlyArray<readonly [string, string]> = Object.keys(cities)
+    .map((city) => [city, cityLabel(city)] as const)
+    .sort((a, b) => a[1].localeCompare(b[1], "en"));
+
 export const methods = [
     "MWL",
     "ISNA",

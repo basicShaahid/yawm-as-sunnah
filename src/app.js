@@ -1,5 +1,5 @@
 import { calculate, dateParts, addDay, classify } from "../v15/domain/prayer";
-import { cities, regionalMethod, locationSchema } from "../v15/domain/locations";
+import { cities, cityLabel, cityOptions, regionalMethod, locationSchema } from "../v15/domain/locations";
 import { providerZone } from "../v15/domain/provider-zones";
 import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
@@ -3318,11 +3318,8 @@ const labCities = cities;
 const lab = document.createElement("aside");
 lab.id = "timeLab";
 lab.setAttribute("aria-label", "Developer time simulator");
-lab.innerHTML = `<button id="timeLabToggle" type="button" aria-controls="timeLabBody">Time test ↕</button><div id="timeLabBody"><div class="lab-label" id="timeLabMode">Live clock</div><output id="timeLabClock" for="timeLabRange"></output><div id="timeLabStage"></div><label for="timeLabCity">Test location</label><select id="timeLabCity"><option value="">Saved location</option>${Object.keys(
-    labCities,
-)
-    .sort()
-    .map((city) => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`)
+lab.innerHTML = `<button id="timeLabToggle" type="button" aria-controls="timeLabBody">Time test ↕</button><div id="timeLabBody"><div class="lab-label" id="timeLabMode">Live clock</div><output id="timeLabClock" for="timeLabRange"></output><div id="timeLabStage"></div><label for="timeLabCity">Test location</label><select id="timeLabCity"><option value="">Saved location</option>${cityOptions
+    .map(([city, label]) => `<option value="${escapeHtml(city)}">${escapeHtml(label)}</option>`)
     .join(
         "",
     )}</select><div id="timeLabZone" class="lab-meta"></div><div id="timeLabTimes" class="lab-meta"></div><button id="timeLabApi" type="button">Load provider API times</button><div id="timeLabApiStatus" class="lab-meta" role="status"></div><div id="timeLabComparison" class="lab-meta"></div><label for="timeLabDate">Preview date</label><input type="date" id="timeLabDate"><div id="timeLabTrack"><input id="timeLabRange" type="range" min="0" max="1439" step="1" aria-label="Preview time of day"><div id="timeLabTicks" aria-hidden="true"></div></div><button id="timeLabReset" type="button">Return to live</button><div id="timeLabHelp">Choose a city, date or time. Return to live restores your saved location.</div></div>`;
@@ -5699,7 +5696,7 @@ dashboard = function (s) {
         locationLabel: locationLabel(),
         locationMessage,
         locationMode: prefs.locationMode,
-        cityNames: Object.keys(cities),
+        cityNames: cityOptions.map(([city]) => city),
     });
 };
 $("#journeyGuide")?.addEventListener("close", () => {
@@ -6084,7 +6081,7 @@ function locationLabel() {
             ? "Device location"
             : prefs.city === "Custom"
               ? "Custom location"
-              : prefs.city) +
+              : cityLabel(prefs.city)) +
         " · " +
         prefs.tz.replaceAll("_", " ") +
         " · " +

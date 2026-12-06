@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parseProviderDay, validProviderTimes } from "./provider-timetable";
 import { providerZone } from "./provider-zones";
+import { cityLabel, cityOptions } from "./locations";
 const date = "2026-12-07",
     row = {
         date,
@@ -42,4 +43,22 @@ it("covers the four target countries and all their regions", () => {
     expect(providerZone("Puttalam")?.zone).toBe("LK04");
     expect(providerZone("Riyadh")?.zone).toBe("SA1001");
     expect(providerZone("Fujairah")?.zone).toBe("AE52");
+});
+
+it("sorts all location labels by country and city without changing provider keys", () => {
+    expect(cityOptions).toHaveLength(252);
+    expect(cityLabel("Melbourne")).toBe("Australia - Melbourne");
+    expect(cityLabel("Jeddah")).toBe("Saudi Arabia - Jeddah");
+    expect(cityLabel("Colombo")).toBe("Sri Lanka - Colombo");
+    expect(cityLabel("Dubai")).toBe("UAE - Dubai");
+    expect(cityLabel("Custom")).toBe("Custom");
+    const labels = cityOptions.map(([, label]) => label);
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, "en")));
+    expect([...new Set(labels.map((label) => label.split(" - ")[0]))]).toEqual([
+        "Australia",
+        "Saudi Arabia",
+        "Sri Lanka",
+        "UAE",
+    ]);
+    expect(cityOptions.find(([key]) => key === "Dubai")).toEqual(["Dubai", "UAE - Dubai"]);
 });
