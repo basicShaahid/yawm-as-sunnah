@@ -27,3 +27,28 @@ test("V16 setup, occasion navigation and simulator",async({page})=>{
  await page.locator("#timeLabReset").click();
  await expect(page.locator(".lab-banner")).toHaveCount(0);
 });
+
+test("location simulator preserves the saved location and worship data",async({page})=>{
+ await page.goto("/");
+ await page.getByText("Choose a city instead",{exact:true}).click();
+ await page.locator("#v16City").selectOption("Dubai");
+ await page.getByRole("button",{name:"Use this city"}).click();
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByText("About & religious sources",{exact:true}).click();
+ await page.getByText("Developer tools",{exact:true}).click();
+ await page.getByRole("button",{name:"Open time testing"}).click();
+ const saved=await page.evaluate(()=>localStorage.getItem("yas-prefs"));
+ await page.locator("#timeLabCity").selectOption("Doha");
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Qatar");
+ await expect(page.locator(".lab-banner")).toBeVisible();
+ await page.locator("#timeLabCity").selectOption("Singapore");
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Singapore");
+ await expect(page.locator("#timeLabTimes")).toContainText("Fajr");
+ await page.locator("#timeLabCity").selectOption("Jayapura");
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Jayapura");
+ expect(await page.evaluate(()=>localStorage.getItem("yas-prefs"))).toBe(saved);
+ await page.locator("#timeLabReset").click();
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Dubai");
+ await expect(page.locator(".lab-banner")).toHaveCount(0);
+ expect(await page.evaluate(()=>localStorage.getItem("yas-prefs"))).toBe(saved);
+});

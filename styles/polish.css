@@ -28,3 +28,12 @@ body:not(.dark) .v134-count-help{color:#506454}
 @keyframes v135-mark{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.welcome-splash,.welcome-splash>div{animation:none;transition:none}}
 .quiet-motion .welcome-splash,.quiet-motion .welcome-splash>div{animation:none;transition:none}
+
+/* Keep the list directly under the welcome title; wrap rather than overflow small screens. */
+.welcome-splash>div{box-sizing:border-box;width:min(100%,760px);padding:24px 20px}
+.welcome-countries{margin:20px auto 0;max-width:660px;color:#f5e7bc}
+.welcome-countries-label{display:block;margin-bottom:7px;font-size:10px;letter-spacing:.11em;text-transform:uppercase;opacity:.82}
+.welcome-country-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;font-size:clamp(11px,2.8vw,14px);line-height:1.65}
+.welcome-country{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.welcome-country-dot{opacity:.65}
+@media(max-width:380px){.welcome-splash>div{padding-inline:14px}.welcome-country-line{gap:3px 6px}.welcome-country{gap:6px}}
