@@ -2,47 +2,272 @@
  * Breakpoint-specific files define the layout only. Colours, completion states,
  * interaction targets and progress rings are shared so devices never disagree.
  */
-.worship-home{width:100%}
-.worship-orbit{display:grid;justify-items:center;align-items:center;width:100%;margin:auto}
-.worship-circle{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1;width:100%;height:auto;min-width:0;min-height:0;padding:22px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);text-align:center;cursor:pointer;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;overflow:visible}
-.worship-circle.is-primary{background:var(--hero);border-color:#bda063;color:#fffdf7;box-shadow:0 12px 40px #0d201c24}
-.worship-ring{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;transform:rotate(-90deg);fill:none}
-.ring-track{stroke:var(--line);stroke-width:.65}
-.ring-fill{stroke:#bda063;stroke-width:1.5;stroke-linecap:round;transition:stroke-dasharray .3s ease}
-.is-primary .ring-track{stroke:#547666}.is-primary .ring-fill{stroke:#edcf83;stroke-width:1.8}
-.circle-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0}
-.circle-icon{width:25px;height:25px;color:var(--green);margin-bottom:2px;flex:none}
-.is-primary .circle-icon{width:36px;height:36px;color:#edcf83;margin-bottom:5px}
-.circle-title{font-size:17px;font-weight:750;line-height:1.2;overflow-wrap:break-word}
-.is-primary .circle-title{font-size:26px;line-height:1.2}
-.circle-sub,.circle-progress{font-size:12px;line-height:1.3;color:var(--muted)}
-.is-primary .circle-sub,.is-primary .circle-progress{color:#c5d9cd;font-size:13px}
-.circle-action{font-weight:700;color:var(--green);font-size:12px;line-height:1.3}
-.is-primary .circle-action{margin-top:5px;color:#173b2e;background:#edcf83;border-radius:20px;padding:9px 11px;font-size:13px;line-height:1.25}
+.worship-home {
+    width: 100%;
+}
+.worship-orbit {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    width: 100%;
+    margin: auto;
+}
+.worship-circle {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    text-align: center;
+    cursor: pointer;
+    transition:
+        transform 0.24s ease,
+        box-shadow 0.24s ease,
+        border-color 0.24s ease;
+    overflow: visible;
+}
+.worship-circle.is-primary {
+    background: var(--hero);
+    border-color: #bda063;
+    color: #fffdf7;
+    box-shadow: 0 12px 40px #0d201c24;
+}
+.worship-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: visible;
+    pointer-events: none;
+    transform: rotate(-90deg);
+    fill: none;
+}
+.ring-track {
+    stroke: var(--line);
+    stroke-width: 0.65;
+}
+.ring-fill {
+    stroke: #bda063;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.3s ease;
+}
+.is-primary .ring-track {
+    stroke: #547666;
+}
+.is-primary .ring-fill {
+    stroke: #edcf83;
+    stroke-width: 1.8;
+}
+.circle-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+}
+.circle-icon {
+    width: 25px;
+    height: 25px;
+    color: var(--green);
+    margin-bottom: 2px;
+    flex: none;
+}
+.is-primary .circle-icon {
+    width: 36px;
+    height: 36px;
+    color: #edcf83;
+    margin-bottom: 5px;
+}
+.circle-title {
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+}
+.is-primary .circle-title {
+    font-size: 26px;
+    line-height: 1.2;
+}
+.circle-sub,
+.circle-progress {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--muted);
+}
+.is-primary .circle-sub,
+.is-primary .circle-progress {
+    color: #c5d9cd;
+    font-size: 13px;
+}
+.circle-action {
+    font-weight: 700;
+    color: var(--green);
+    font-size: 12px;
+    line-height: 1.3;
+}
+.is-primary .circle-action {
+    margin-top: 5px;
+    color: #173b2e;
+    background: #edcf83;
+    border-radius: 20px;
+    padding: 9px 11px;
+    font-size: 13px;
+    line-height: 1.25;
+}
 /* Completion is deliberately distinct from priority. The text and checkmark
  * supplement the gold colour for people who cannot distinguish colours. */
-.worship-circle.is-complete{background:linear-gradient(150deg,#f6e4ac 0%,#e6c679 55%,#cba45b 100%);color:#20372f;border:1px solid #e5c77e;box-shadow:0 5px 20px #9b77301f}
-.worship-circle.is-complete .circle-icon,.worship-circle.is-complete .circle-progress,.worship-circle.is-complete .circle-action,.worship-circle.is-complete .circle-sub{color:#20372f}
-.worship-circle.is-complete .ring-track{stroke:#ae8a43}.worship-circle.is-complete .ring-fill{stroke:#6c552b;stroke-width:1.35}
-.worship-circle.is-complete .circle-action{border-bottom:1px solid #795f34}
-.worship-circle:disabled{cursor:default;box-shadow:none;background:var(--panel);color:var(--muted);opacity:.75}
-.worship-circle:disabled .circle-action,.worship-circle:disabled .circle-icon{color:var(--muted)}
-.worship-circle:focus-visible{outline:3px solid #bda063;outline-offset:5px}
-@media(hover:hover){.worship-circle:not(:disabled):hover{transform:scale(1.035);border-color:#bda063;box-shadow:0 10px 34px #0d201c33}}
-.worship-circle:not(:disabled):active{transform:scale(.97)}
-.orbit-enter .worship-circle{animation:orbit-enter .42s cubic-bezier(.18,.7,.3,1) both}
-.orbit-enter .worship-circle:nth-child(2){animation-delay:.06s}.orbit-enter .worship-circle:nth-child(3){animation-delay:.12s}
-@keyframes orbit-enter{from{opacity:0;transform:translateY(9px) scale(.92)}to{opacity:1;transform:none}}
+.worship-circle.is-complete {
+    background: linear-gradient(150deg, #f6e4ac 0%, #e6c679 55%, #cba45b 100%);
+    color: #20372f;
+    border: 1px solid #e5c77e;
+    box-shadow: 0 5px 20px #9b77301f;
+}
+.worship-circle.is-complete .circle-icon,
+.worship-circle.is-complete .circle-progress,
+.worship-circle.is-complete .circle-action,
+.worship-circle.is-complete .circle-sub {
+    color: #20372f;
+}
+.worship-circle.is-complete .ring-track {
+    stroke: #ae8a43;
+}
+.worship-circle.is-complete .ring-fill {
+    stroke: #6c552b;
+    stroke-width: 1.35;
+}
+.worship-circle.is-complete .circle-action {
+    border-bottom: 1px solid #795f34;
+}
+.worship-circle:disabled {
+    cursor: default;
+    box-shadow: none;
+    background: var(--panel);
+    color: var(--muted);
+    opacity: 0.75;
+}
+.worship-circle:disabled .circle-action,
+.worship-circle:disabled .circle-icon {
+    color: var(--muted);
+}
+.worship-circle:focus-visible {
+    outline: 3px solid #bda063;
+    outline-offset: 5px;
+}
+@media (hover: hover) {
+    .worship-circle:not(:disabled):hover {
+        transform: scale(1.035);
+        border-color: #bda063;
+        box-shadow: 0 10px 34px #0d201c33;
+    }
+}
+.worship-circle:not(:disabled):active {
+    transform: scale(0.97);
+}
+.orbit-enter .worship-circle {
+    animation: orbit-enter 0.42s cubic-bezier(0.18, 0.7, 0.3, 1) both;
+}
+.orbit-enter .worship-circle:nth-child(2) {
+    animation-delay: 0.06s;
+}
+.orbit-enter .worship-circle:nth-child(3) {
+    animation-delay: 0.12s;
+}
+@keyframes orbit-enter {
+    from {
+        opacity: 0;
+        transform: translateY(9px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
 /* The timetable always precedes the live bar and never needs an expand action. */
-.home-timetable{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 14px}
-.home-times-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.home-times-heading h2{font:700 16px/1.3 system-ui;margin:0}
-.home-times-link{background:none;border:0;color:var(--green);font-size:12px;font-weight:650;padding:7px 0;min-height:36px;white-space:nowrap}
-.home-times-grid{display:grid;gap:6px}
-.home-time{min-width:0;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:12px;line-height:1.5}
-.home-time span,.home-time strong{display:block}
-.home-time strong{font-size:14px;font-variant-numeric:tabular-nums}
-.home-time.current{background:#edcf83;color:#173b2e;border-color:#bda063}
-@media(prefers-reduced-motion:reduce){.worship-circle,.worship-ring *{animation:none!important;transition:none!important;transform:none!important}.worship-ring{transform:rotate(-90deg)!important}}
-.quiet-motion .worship-circle,.quiet-motion .worship-ring *{animation:none!important;transition:none!important}
-.quiet-motion .worship-circle:not(:disabled):hover,.quiet-motion .worship-circle:not(:disabled):active{transform:none}
+.home-timetable {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 12px 14px;
+}
+.home-times-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.home-times-heading h2 {
+    font: 700 16px/1.3 system-ui;
+    margin: 0;
+}
+.home-times-link {
+    background: none;
+    border: 0;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 650;
+    padding: 7px 0;
+    min-height: 36px;
+    white-space: nowrap;
+}
+.home-times-grid {
+    display: grid;
+    gap: 6px;
+}
+.home-time {
+    min-width: 0;
+    text-align: center;
+    padding: 8px 4px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--soft);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.home-time span,
+.home-time strong {
+    display: block;
+}
+.home-time strong {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.home-time.current {
+    background: #edcf83;
+    color: #173b2e;
+    border-color: #bda063;
+}
+@media (prefers-reduced-motion: reduce) {
+    .worship-circle,
+    .worship-ring * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+    .worship-ring {
+        transform: rotate(-90deg) !important;
+    }
+}
+.quiet-motion .worship-circle,
+.quiet-motion .worship-ring * {
+    animation: none !important;
+    transition: none !important;
+}
+.quiet-motion .worship-circle:not(:disabled):hover,
+.quiet-motion .worship-circle:not(:disabled):active {
+    transform: none;
+}
