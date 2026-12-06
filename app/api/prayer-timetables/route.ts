@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {muisDataset,parseMuisRow} from "../../../v15/domain/muis-timetable";
 export async function GET(request:Request){
  const date=new URL(request.url).searchParams.get("date")||"";
- if(!/^20\\d{2}-\\d{2}-\\d{2}$/.test(date)||date<"2026-01-01"||!Number.isFinite(Date.parse(date+"T00:00:00Z"))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)return NextResponse.json({error:"Invalid date"},{status:400});
+ if(!/^20\d{2}-\d{2}-\d{2}$/.test(date)||date<"2026-01-01"||!Number.isFinite(Date.parse(date+"T00:00:00Z"))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)return NextResponse.json({error:"Invalid date"},{status:400});
  try{
   const url=new URL("https://data.gov.sg/api/action/datastore_search");
   url.searchParams.set("resource_id",muisDataset);url.searchParams.set("filters",JSON.stringify({Date:date}));url.searchParams.set("limit","2");
