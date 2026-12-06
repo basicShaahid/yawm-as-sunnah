@@ -1,23 +1,197 @@
 /* V13.5 — category catalog and contextual discovery; theme tokens shared with Home. */
-.catalog-page,.discovery-page{max-width:960px;margin:auto}
-.catalog-page .search,.discovery-page .search{margin:0 0 18px;width:100%;min-height:48px;border-radius:13px}
-.catalog-section{margin:22px 0 26px}.catalog-section h2,.catalog-subhead h2{font:700 21px/1.3 system-ui;margin:0 0 12px}
-.catalog-grid,.catalog-entries,.discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
-.catalog-category,.catalog-entry,.discovery-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);padding:18px;text-align:left;overflow-wrap:anywhere}
-.catalog-category{min-height:144px}.catalog-category strong,.catalog-entry strong{font-size:17px;line-height:1.35}
-.catalog-glyph,.discovery-glyph{font-size:29px;line-height:1.2;color:var(--green)}
-.catalog-open{display:block;margin-top:auto;color:var(--green);font-size:13px;font-weight:750}
-.catalog-subhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 15px}.catalog-subhead h2{margin:0}
-.catalog-arab,.discovery-arab{display:block;width:100%;font:normal 23px/1.8 'Noto Naskh Arabic','Traditional Arabic','Times New Roman',serif;text-align:right;white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.discovery-tile{min-height:190px;gap:9px}.discovery-tile h3{font-size:18px;line-height:1.35}.discovery-tile p{font-size:14px;line-height:1.55;margin:0}
-.discovery-hadith{background:var(--soft);border-color:#bda063}.discovery-action{border-top:2px solid var(--green)}
-.discovery-tile a{font-size:13px}.discovery-tile .secondary{font-size:13px;min-height:44px}
-.hadith-text{font:normal 20px/1.8 'Noto Naskh Arabic','Traditional Arabic',serif;max-height:320px;overflow:auto;width:100%;border-top:1px solid var(--line);padding-top:10px}
-.hadith-text[hidden]{display:none}.discovery-tile .small{font-size:12px}
-.catalog-category:hover,.catalog-entry:hover,button.discovery-tile:hover{border-color:#bda063}
-.discovery-enter{animation:discovery-reveal .55s cubic-bezier(.2,.75,.3,1) both}
-@keyframes discovery-reveal{from{opacity:.35;transform:translateY(20px) scale(.975)}to{opacity:1;transform:none}}
-@media(max-width:860px){.catalog-grid,.catalog-entries,.discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-@media(max-width:430px){.catalog-category,.catalog-entry,.discovery-tile{padding:13px;gap:8px}.catalog-category strong,.catalog-entry strong,.discovery-tile h3{font-size:15px}.discovery-tile p{font-size:13px}.catalog-arab,.discovery-arab{font-size:20px}.catalog-category{min-height:125px}.discovery-hadith .secondary{padding:8px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.discovery-enter{animation:none}}
-.quiet-motion .discovery-enter{animation:none}
+.catalog-page,
+.discovery-page {
+    max-width: 960px;
+    margin: auto;
+}
+.catalog-page .search,
+.discovery-page .search {
+    margin: 0 0 18px;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 13px;
+}
+.catalog-section {
+    margin: 22px 0 26px;
+}
+.catalog-section h2,
+.catalog-subhead h2 {
+    font: 700 21px/1.3 system-ui;
+    margin: 0 0 12px;
+}
+.catalog-grid,
+.catalog-entries,
+.discovery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+.catalog-category,
+.catalog-entry,
+.discovery-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 18px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.catalog-category {
+    min-height: 144px;
+}
+.catalog-category strong,
+.catalog-entry strong {
+    font-size: 17px;
+    line-height: 1.35;
+}
+.catalog-glyph,
+.discovery-glyph {
+    font-size: 29px;
+    line-height: 1.2;
+    color: var(--green);
+}
+.catalog-open {
+    display: block;
+    margin-top: auto;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 750;
+}
+.catalog-subhead {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0 15px;
+}
+.catalog-subhead h2 {
+    margin: 0;
+}
+.catalog-arab,
+.discovery-arab {
+    display: block;
+    width: 100%;
+    font:
+        normal 23px/1.8 "Noto Naskh Arabic",
+        "Traditional Arabic",
+        "Times New Roman",
+        serif;
+    text-align: right;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.discovery-tile {
+    min-height: 190px;
+    gap: 9px;
+}
+.discovery-tile h3 {
+    font-size: 18px;
+    line-height: 1.35;
+}
+.discovery-tile p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+}
+.discovery-hadith {
+    background: var(--soft);
+    border-color: #bda063;
+}
+.discovery-action {
+    border-top: 2px solid var(--green);
+}
+.discovery-tile a {
+    font-size: 13px;
+}
+.discovery-tile .secondary {
+    font-size: 13px;
+    min-height: 44px;
+}
+.hadith-text {
+    font:
+        normal 20px/1.8 "Noto Naskh Arabic",
+        "Traditional Arabic",
+        serif;
+    max-height: 320px;
+    overflow: auto;
+    width: 100%;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+}
+.hadith-text[hidden] {
+    display: none;
+}
+.discovery-tile .small {
+    font-size: 12px;
+}
+.catalog-category:hover,
+.catalog-entry:hover,
+button.discovery-tile:hover {
+    border-color: #bda063;
+}
+.discovery-enter {
+    animation: discovery-reveal 0.55s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+@keyframes discovery-reveal {
+    from {
+        opacity: 0.35;
+        transform: translateY(20px) scale(0.975);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (max-width: 860px) {
+    .catalog-grid,
+    .catalog-entries,
+    .discovery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+@media (max-width: 430px) {
+    .catalog-category,
+    .catalog-entry,
+    .discovery-tile {
+        padding: 13px;
+        gap: 8px;
+    }
+    .catalog-category strong,
+    .catalog-entry strong,
+    .discovery-tile h3 {
+        font-size: 15px;
+    }
+    .discovery-tile p {
+        font-size: 13px;
+    }
+    .catalog-arab,
+    .discovery-arab {
+        font-size: 20px;
+    }
+    .catalog-category {
+        min-height: 125px;
+    }
+    .discovery-hadith .secondary {
+        padding: 8px;
+        font-size: 12px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .discovery-enter {
+        animation: none;
+    }
+}
+.quiet-motion .discovery-enter {
+    animation: none;
+}

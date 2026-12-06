@@ -2,5 +2,18 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 /* Keep the existing religious app's CSS and its accessible layout. No Tailwind preflight. */
-#yas-runtime-error{position:fixed;z-index:1000;inset:20px auto auto 50%;transform:translateX(-50%);width:min(90vw,480px);background:#243e31;color:#fff;border:1px solid #e1c783;border-radius:14px;padding:18px}
-#yas-runtime-error a{color:#e1c783}
+#yas-runtime-error {
+    position: fixed;
+    z-index: 1000;
+    inset: 20px auto auto 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 480px);
+    background: #243e31;
+    color: #fff;
+    border: 1px solid #e1c783;
+    border-radius: 14px;
+    padding: 18px;
+}
+#yas-runtime-error a {
+    color: #e1c783;
+}
