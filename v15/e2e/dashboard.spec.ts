@@ -38,14 +38,14 @@ test("location simulator preserves the saved location and worship data",async({p
  await page.getByText("Developer tools",{exact:true}).click();
  await page.getByRole("button",{name:"Open time testing"}).click();
  const saved=await page.evaluate(()=>localStorage.getItem("yas-prefs"));
- await page.locator("#timeLabCity").selectOption("Doha");
- await expect(page.locator("#timeLabZone")).toContainText("Asia/Qatar");
+ await page.locator("#timeLabCity").selectOption("Riyadh");
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Riyadh");
  await expect(page.locator(".lab-banner")).toBeVisible();
- await page.locator("#timeLabCity").selectOption("Singapore");
- await expect(page.locator("#timeLabZone")).toContainText("Asia/Singapore");
+ await page.locator("#timeLabCity").selectOption("Colombo");
+ await expect(page.locator("#timeLabZone")).toContainText("Asia/Colombo");
  await expect(page.locator("#timeLabTimes")).toContainText("Fajr");
- await page.locator("#timeLabCity").selectOption("Jayapura");
- await expect(page.locator("#timeLabZone")).toContainText("Asia/Jayapura");
+ await page.locator("#timeLabCity").selectOption("Adelaide");
+ await expect(page.locator("#timeLabZone")).toContainText("Australia/Adelaide");
  expect(await page.evaluate(()=>localStorage.getItem("yas-prefs"))).toBe(saved);
  await page.locator("#timeLabReset").click();
  await expect(page.locator("#timeLabZone")).toContainText("Asia/Dubai");
@@ -58,19 +58,19 @@ test.describe("isolated published timetable fixture",()=>{
  test("published API timings can drive the isolated simulator",async({page,context})=>{
  await context.route("**/api/prayer-timetables?*",async route=>{
   const url=new URL(route.request().url()),date=url.searchParams.get("date");
-  await route.fulfill({json:{city:"Singapore",date,zone:"SGP01",timezone:"Asia/Singapore",source:"MUIS test fixture",official:true,provisional:false,times:{Fajr:330,Sunrise:420,Dhuhr:780,Asr:960,Maghrib:1140,Isha:1210,valid:true}}});
+  await route.fulfill({json:{city:"Colombo",date,zone:"LK01",timezone:"Asia/Colombo",source:"ACJU test fixture",official:false,provisional:false,times:{Fajr:330,Sunrise:420,Dhuhr:780,Asr:960,Maghrib:1140,Isha:1210,valid:true}}});
  });
  await page.goto("/");
  await page.getByRole("button",{name:"Settings",exact:true}).click();
  await page.getByText("About & religious sources",{exact:true}).click();
  await page.getByText("Developer tools",{exact:true}).click();
  await page.getByRole("button",{name:"Open time testing"}).click();
- await page.locator("#timeLabCity").selectOption("Singapore");
+ await page.locator("#timeLabCity").selectOption("Colombo");
  await page.locator("#timeLabApi").click();
  await expect(page.locator("#timeLabApiStatus")).toContainText("applied to TEST");
  await expect(page.locator("#timeLabTimes")).toContainText("Fajr 5:30 AM");
- await expect(page.locator("#timeLabZone")).toContainText("MUIS test fixture");
+ await expect(page.locator("#timeLabZone")).toContainText("ACJU test fixture");
  await page.locator("#timeLabReset").click();
- await expect(page.locator("#timeLabZone")).not.toContainText("MUIS test fixture");
+ await expect(page.locator("#timeLabZone")).not.toContainText("ACJU test fixture");
 });
 });
