@@ -196,3 +196,34 @@ test("V17 homepage exposes an isolated time tester and exact local time", async 
     await expect(page.locator(".lab-banner")).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem("yas-prefs"))).toBe(saved);
 });
+
+test("guided reading fits the viewport with paging for very long recitations", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Choose a city instead", { exact: true }).click();
+    await page.locator("#v16City").selectOption("Dubai");
+    await page.getByRole("button", { name: "Use this city" }).click();
+    await page.getByRole("button", { name: "Open time tester" }).click();
+    const asr = await page.locator("#timeLabPreset option").filter({ hasText: "Asr / evening adhkar" }).getAttribute("value");
+    await page.locator("#timeLabPreset").selectOption(asr!);
+    await page.locator('[data-v17-collection="evening"]').click();
+    await expect(page.locator("#readerContent")).toHaveClass(/v17-fit/);
+    // Verify both portrait and landscape at the longest Quran / supplication passages.
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+        await page.setViewportSize(viewport);
+        for (let i = 0; i < 5; i++) {
+            await expect.poll(async () => page.locator("#grScroll").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(2);
+            await expect(page.locator("#grBeadZone")).toBeVisible();
+            await expect(page.locator("#grNext")).toBeVisible();
+            const readingNext = page.getByRole("button", { name: "Next reading page", exact: true });
+            let pages = 0;
+            while (await readingNext.isVisible() && await readingNext.isEnabled() && pages++ < 20) {
+                await readingNext.click();
+                await expect.poll(async () => page.locator("#grScroll").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(2);
+            }
+            const plus = page.locator("#grPlus");
+            let counts = 0;
+            while (await plus.isVisible() && await plus.isEnabled() && counts++ < 10) await plus.click();
+            if (await page.locator("#grNext").isEnabled()) await page.locator("#grNext").click();
+        }
+    }
+});

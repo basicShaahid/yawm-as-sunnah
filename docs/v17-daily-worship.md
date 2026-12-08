@@ -5,3 +5,5 @@ Requested 15-step Home schedule. Home contains only time-based recitation collec
 Three featured circles, with the highest-priority unfinished collection gently pulsing. Twelve remaining circles stay disabled. If four collections overlap at night, a small switch cycles the third featured circle without forcing completion. The pulse has its own setting and respects reduced motion. No changes to recitation content or prayer time sources.
 
 Preview Home has a direct time tester button, 12 dynamically generated period/boundary checkpoints, exact local time, date, city and existing provider comparison. The panel collapses after a preset or exact time is selected. Clearing test recitations does not change real progress. Production branch remains unchanged.
+
+Guided recitation reader fits all enabled text to the viewport using measured layout. It uses smaller but bounded text sizes and non-scrolling reading pages for longer text; counter and recitation navigation remain separate. Extreme browser zoom retains an accessible scroll fallback. No religious content, source or counts changed.

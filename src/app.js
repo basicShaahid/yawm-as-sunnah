@@ -8,6 +8,7 @@ import { dailyWindows, priorityCircles, timeTestPresets } from "../v15/domain/da
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
+import { fitRecitation, releaseRecitationFit } from "./ui/recitation-fit.js";
 import { renderDock, renderPage } from "../v15/runtime/react-mount";
 
 ("use strict");
@@ -4724,6 +4725,7 @@ drawReader = function () {
         }
     }
     y13ReaderProgress();
+    if (y13Active?.plan?.key.includes("|v17|")) fitRecitation($("#readerContent"), readingPreferences(prefs).font);
 };
 const y13UpdateCount = grUpdateCount;
 grUpdateCount = function (delta, reset = false) {
@@ -4737,6 +4739,7 @@ grUpdateCount = function (delta, reset = false) {
 const y13Close = closeReader;
 closeReader = function () {
     let guided = !!y13Active;
+    releaseRecitationFit();
     y13Close();
     y13Active = null;
     $("#reader").classList.remove("y13-guided");
