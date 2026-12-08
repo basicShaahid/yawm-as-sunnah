@@ -1455,3 +1455,31 @@ body .v16-occasion-grid button {
 @media (orientation: landscape) and (max-height: 520px) {
     #reader .v17-fit .gr-bottom { overflow-y: auto; }
 }
+
+/* V18: queued circles remain accessible, but do not pulse. */
+.v17-orb.is-queued {
+    opacity: 0.82;
+    border-style: dashed;
+    cursor: pointer;
+}
+.v17-orb.is-queued:hover { opacity: 1; }
+.v17-tomorrow .v17-orb { opacity: 0.82; }
+.v17-orb-mini { max-width: 128px; }
+.v17-orb-mini .v18-window { font-size: 9px; line-height: 1.1; }
+.v17-orb-mini .v17-orb-copy { width: 82%; gap: 2px; }
+#v18SunnahGuide {
+    width: min(640px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    color: var(--ink);
+}
+#v18SunnahGuide::backdrop { background: #0008; }
+#v18SunnahBody { padding: 14px 18px; line-height: 1.55; }
+.v18-rakats { font-size: 22px; font-weight: 650; color: var(--green); }
+.v18-source-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.v18-source-links a { color: var(--green); text-decoration: underline; }
+.v18-guide-actions { padding: 10px 18px 16px; }
+.v18-guide-actions button { width: 100%; min-height: 44px; }

@@ -5,6 +5,7 @@ import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
 import { buildDailyRecitations, referenceMorning, referenceEvening } from "./data/daily-recitations";
 import { dailyWindows, priorityCircles, timeTestPresets } from "../v15/domain/daily-windows";
+import { sunnahGuides } from "../v15/domain/sunnah-guides";
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
@@ -4788,9 +4789,9 @@ function y13Start(id) {
     startRecitationPlan(plan);
 }
 function startRecitationPlan(plan) {
-    const record = y13Record(plan);
+    const record = plan.readOnly ? { done: [], counts: {}, started: false } : y13Record(plan);
     record.started = true;
-    y13Save();
+    if (!plan.readOnly) y13Save();
     y13Active = { plan, record };
     $("#reader").classList.add("y13-guided");
     showReader(plan.ids, plan.key, plan.title, null);
@@ -5789,6 +5790,36 @@ function v17Plans(s) {
         };
     });
 }
+function v18WindowLabel(id, t) {
+    if (!t?.valid) return "";
+    const range = (start, end) => fmt(start) + " – " + fmt(end);
+    if (["tahajjud", "isha", "isha-after", "witr"].includes(id)) return "Isha → Fajr";
+    if (["fajr-sunnah", "fajr"].includes(id)) return range(t.Fajr, t.Sunrise);
+    if (id === "morning") return range(t.Fajr, t.Dhuhr);
+    if (id === "duha") return range(t.Sunrise + 20, t.Dhuhr - 10);
+    if (["dhuhr-before", "dhuhr", "dhuhr-after"].includes(id)) return range(t.Dhuhr, t.Asr);
+    if (id === "asr") return range(t.Asr, t.Maghrib);
+    if (id === "evening") return range(t.Asr, t.Isha);
+    if (["maghrib", "maghrib-after"].includes(id)) return range(t.Maghrib, t.Isha);
+    return "";
+}
+let v18GuidePlan = null;
+function v18OpenPlan(plan) {
+    const guide = sunnahGuides[plan.id];
+    if (!guide) return startRecitationPlan(plan);
+    const dialog = $("#v18SunnahGuide");
+    v18GuidePlan = plan;
+    $("#v18SunnahTitle").textContent = plan.title;
+    $("#v18SunnahBody").innerHTML =
+        '<div class="v18-rakats">' + escapeHtml(guide.rakats) + '</div>' +
+        '<p>' + escapeHtml(guide.when) + '</p>' +
+        (plan.readOnly ? '<p class="small">Reading preview · no daily progress recorded.</p>' : '') +
+        guide.practice.map(p => '<p>' + escapeHtml(p) + '</p>').join("") +
+        '<div class="v18-source-links">' + guide.links.map(link =>
+            '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(httpsLink(link.url)) + '">' + escapeHtml(link.label) + '</a>'
+        ).join("") + '</div>';
+    dialog.showModal();
+}
 let v17CircleAlternate = 0;
 let v17CirclePeriod = "";
 dashboard = function (s) {
@@ -5820,16 +5851,17 @@ dashboard = function (s) {
     const { main, rest, priority, alternatives } = priorityCircles(s, plans, v17CircleAlternate);
     const circle = (p, mainSlot = -1, tomorrow = false) => {
         const featured = !tomorrow && mainSlot >= 0;
-        const enabled = featured && p.active;
+        const enabled = true;
         const first = featured && mainSlot === 0;
-        const pulse = enabled && p.id === priority && prefs.priorityPulse !== false;
+        const pulse = featured && p.active && p.id === priority && prefs.priorityPulse !== false;
         const progress = Math.round(100 * p.stats.finished / Math.max(1, p.stats.total));
-        const status = tomorrow ? "Tomorrow" : p.complete ? "Complete" : !p.active ? "Outside window" :
-            !featured ? "Available · queued" : p.stats.finished + " / " + p.stats.total;
+        const status = tomorrow ? "Next in queue" : p.complete ? "Complete" : !p.active ? "Outside window" :
+            !featured ? "Next in queue" : p.stats.finished + " / " + p.stats.total;
+        const time = v18WindowLabel(p.id, tomorrow ? s.next : s.t);
         const name = p.title + (p.id === "dhuhr-before" ? " (before)" : p.id === "dhuhr-after" ? " (after)" : "");
         return '<button type="button" class="v17-orb ' +
             (first ? "v17-orb-primary " : featured ? "v17-orb-secondary " : "v17-orb-mini ") +
-            (enabled ? "is-available " : "is-locked ") + (p.complete ? "is-complete " : "") +
+            (featured && p.active ? "is-available " : "is-queued ") + (p.complete ? "is-complete " : "") +
             (pulse ? "v17-pulse " : "") + (!tomorrow && p.id === priority ? "is-priority" : "") +
             (tomorrow ? '" data-v17-tomorrow="' : '" data-v17-collection="') + escapeHtml(p.id) + '" aria-label="' +
             escapeHtml(name + " · " + status + (!tomorrow && p.id === priority ? " · Recommended now" : "")) +
@@ -5840,9 +5872,8 @@ dashboard = function (s) {
             progress + ' 100"/></svg><span class="v17-orb-copy">' +
             (!tomorrow && p.id === priority ? '<span class="v17-now">Recommended now</span>' : "") +
             '<strong>' + escapeHtml(p.title) + '</strong>' +
-            '<small>' + escapeHtml(p.id === "dhuhr-before" ? "Before Dhuhr" : p.id === "dhuhr-after" ? "After Dhuhr" : status) +
-            '</small>' + (featured && (p.id === "dhuhr-before" || p.id === "dhuhr-after") ?
-            '<small>' + escapeHtml(status) + '</small>' : "") + '</span></button>';
+            '<small>' + escapeHtml(p.id === "dhuhr-before" ? "Before Dhuhr · " + status : p.id === "dhuhr-after" ? "After Dhuhr · " + status : status) +
+            '</small>' + (time ? '<small class="v18-window">' + escapeHtml(time) + '</small>' : "") + '</span></button>';
     };
     const nextDate = addDay(s.date, 1);
     // Tomorrow is a read-only plan; do not create or copy progress records.
@@ -5850,7 +5881,7 @@ dashboard = function (s) {
     const tomorrow = plans.map((p) => ({
         ...p,
         date: nextDate,
-        title: p.id === "dhuhr" ? (nextWeekday === 5 ? "Jumuʿah / Dhuhr Salah" : "Dhuhr Salah") : p.title,
+        title: p.id === "dhuhr" ? (nextWeekday === 5 ? "After Jumuʿah / Dhuhr Dhikr" : "After Dhuhr Dhikr") : p.title,
         active: false,
         complete: false,
         stats: { finished: 0, left: p.ids.length, total: p.ids.length },
@@ -5890,18 +5921,37 @@ document.addEventListener("click", (e) => {
         document.querySelector("[data-v17-alternate]")?.focus({ preventScroll: true });
         return;
     }
-    const button = e.target.closest("[data-v17-collection]");
-    if (!button || button.disabled) return;
-    const plan = v17Plans(state()).find((p) => p.id === button.dataset.v17Collection);
-    if (!plan?.active) {
-        render();
+    if (e.target.closest("#v18SunnahClose")) {
+        $("#v18SunnahGuide").close();
+        v18GuidePlan = null;
         return;
+    }
+    if (e.target.closest("#v18SunnahRead")) {
+        const plan = v18GuidePlan;
+        $("#v18SunnahGuide").close();
+        v18GuidePlan = null;
+        if (plan) startRecitationPlan(plan);
+        return;
+    }
+    const button = e.target.closest("[data-v17-collection],[data-v17-tomorrow]");
+    if (!button || button.disabled) return;
+    const tomorrow = button.hasAttribute("data-v17-tomorrow");
+    const st = state();
+    const plan = v17Plans(st).find((p) => p.id === (button.dataset.v17Collection || button.dataset.v17Tomorrow));
+    if (!plan) return;
+    if (tomorrow) {
+        plan.readOnly = true;
+        plan.title += " · Tomorrow preview";
+        plan.key = addDay(st.date, 1) + "|v17|preview|" + plan.id;
+    } else if (!plan.active) {
+        plan.readOnly = true;
+        plan.title += " · Outside window";
     }
     if (previewTime && labOpen) {
         labOpen = false;
         labUpdate();
     }
-    startRecitationPlan(plan);
+    v18OpenPlan(plan);
 });
 $("#journeyGuide")?.addEventListener("close", () => {
     journeySelected = null;
