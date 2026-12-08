@@ -66,10 +66,7 @@ export default function WorshipApp({ nonce }: { nonce?: string }) {
                 <main id="app">
                     <noscript>Enable JavaScript to use the worship companion.</noscript>
                 </main>
-                <div className="footer">
-                    Development edition · Source-linked starter content, pending qualified scholarly
-                    review. Prayer times are estimates; confirm with your local mosque.
-                </div>
+                {/* Source and timing limitations are retained in Settings and the timing source label. */}
             </div>
             <nav className="nav" aria-label="Main navigation">
                 <div className="nav-inner" id="nav"></div>
@@ -107,6 +104,17 @@ export default function WorshipApp({ nonce }: { nonce?: string }) {
                     <button type="button" className="secondary" id="exploreNext">
                         Next ›
                     </button>
+                </div>
+            </dialog>
+            <dialog id="v18SunnahGuide" aria-labelledby="v18SunnahTitle">
+                <div className="explore-viewer-top">
+                    <button type="button" className="secondary" id="v18SunnahClose">‹ Home</button>
+                    <strong id="v18SunnahTitle"></strong>
+                    <span></span>
+                </div>
+                <div id="v18SunnahBody"></div>
+                <div className="v18-guide-actions">
+                    <button type="button" className="primary" id="v18SunnahRead">Open duas &amp; dhikr</button>
                 </div>
             </dialog>
             <dialog id="journeyGuide" aria-label="Learn the prayer">

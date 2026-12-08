@@ -1,0 +1,3 @@
+# V18 preview
+
+All 30 Home circles are accessible. The current 3 priority circles remain time-driven; inactive and tomorrow entries are read-only previews with separate in-memory counts. Five post-fard collections are labelled After [prayer] Dhikr. Time windows are existing app guidance windows, not a ruling that all prayers may be offered during the entire window. Sunnah summaries use linked hadith and Quran sources, with disputed reports and Shafi'i Witr Qunut labelled. Global footer removed; timing-source label and Settings religious-source notices remain. Existing names/branding and timing providers retained. Scholarly review still pending.

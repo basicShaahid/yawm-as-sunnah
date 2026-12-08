@@ -1,3 +1,4 @@
+import { sunnahGuides } from "./sunnah-guides";
 import { describe, expect, it } from "vitest";
 import { dailyOrderV17, dailyWindows, priorityCircles, timeTestPresets } from "./daily-windows";
 import { classify, type Times } from "./prayer";
@@ -76,5 +77,24 @@ describe("V17 time tester checkpoints", () => {
         expect(presets.find(p => p.label.startsWith("Asr /"))?.minute).toBe(t.Asr);
         expect(presets.every(p => p.minute >= 0 && p.minute < 1440)).toBe(true);
         expect(timeTestPresets({...s, t: {...t, valid: false}})).toEqual([]);
+    });
+});
+
+describe("V18 daily remembrance content", () => {
+    it("distinguishes post-prayer dhikr from the Sunnah prayers", () => {
+        const rows = at(960);
+        for (const id of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+            expect(rows.find(row => row.id === id)?.title).toMatch(/^After .* Dhikr$/);
+        }
+        expect(rows.find(row => row.id === "dhuhr-before")?.title).toBe("Before Dhuhr Sunnah");
+        expect(rows.find(row => row.id === "dhuhr-after")?.title).toBe("After Dhuhr Sunnah");
+    });
+    it("links every Sunnah guide to sources and avoids invented fixed Isha recitation", () => {
+        expect(Object.keys(sunnahGuides)).toHaveLength(8);
+        for (const guide of Object.values(sunnahGuides)) {
+            expect(guide?.rakats.length).toBeGreaterThan(0);
+            expect(guide?.links.every(link => link.url.startsWith("https://"))).toBe(true);
+        }
+        expect(sunnahGuides["isha-after"]?.practice.join(" ")).toContain("No particular surah");
     });
 });

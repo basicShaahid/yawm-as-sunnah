@@ -12,8 +12,8 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     await expect(page.locator("#timeLab")).toBeHidden();
     await expect(page.locator("[data-v17-collection]")).toHaveCount(15);
     await expect(page.locator(".v17-orbit [data-v17-collection]")).toHaveCount(3);
-    await expect(page.locator(".v17-rest [data-v17-collection]:disabled")).toHaveCount(12);
-    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
+    await expect(page.locator(".v17-rest [data-v17-collection]:enabled")).toHaveCount(12);
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:enabled")).toHaveCount(15);
     await expect(page.getByText("Everyday duas", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByText("About & religious sources", { exact: true }).click();
@@ -30,9 +30,10 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     }));
     // The preview has independent progress; confirm a suggested prayer, if present.
     await page.locator("#timeLabToggle").click();
-    const available = page.locator("[data-v17-collection]:enabled").first();
+    const available = page.locator(".v17-orbit .is-available").first();
     if (await available.isVisible()) {
         await available.click();
+        if (await page.locator("#v18SunnahGuide").isVisible()) await page.locator("#v18SunnahRead").click();
         await expect(page.locator("#grDuaTitle")).toBeVisible();
         await page.locator("#closeReader").click();
     }
@@ -165,7 +166,8 @@ test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
         await page.locator("#timeLabRange").fill("1150");
         await expect(evening).toBeEnabled();
         await page.locator("#timeLabRange").fill("1210");
-        await expect(evening).toBeDisabled();
+        await expect(evening).toBeEnabled();
+        await expect(evening).toContainText("Outside window");
     });
 });
 
@@ -186,7 +188,7 @@ test("V17 homepage exposes an isolated time tester and exact local time", async 
     await page.getByRole("button", { name: "Adjust test time" }).click();
     const isha = await page.locator("#timeLabPreset option").filter({ hasText: "Isha boundary" }).getAttribute("value");
     await page.locator("#timeLabPreset").selectOption(isha!);
-    await expect(page.locator('[data-v17-collection="evening"]')).toBeDisabled();
+    await expect(page.locator('[data-v17-collection="evening"]')).toContainText("Outside window");
     await page.getByRole("button", { name: "Adjust test time" }).click();
     await page.locator("#timeLabExact").fill("03:00");
     await expect(page.locator("#timeLabBody")).toBeHidden();
@@ -238,7 +240,7 @@ test("V17 skip preserves partial recitation progress and tomorrow is read-only",
     const asr = await page.locator("#timeLabPreset option").filter({ hasText: "Asr / evening adhkar" }).getAttribute("value");
     await page.locator("#timeLabPreset").selectOption(asr!);
     await expect(page.locator(".v17-orbit [data-v17-collection]")).toHaveCount(3);
-    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:enabled")).toHaveCount(15);
     await page.locator('[data-v17-collection="evening"]').click();
     await page.locator("#grPlus").click();
     await page.locator("#grNext").click();
@@ -251,5 +253,23 @@ test("V17 skip preserves partial recitation progress and tomorrow is read-only",
     await page.locator("#grPrev").click();
     await expect(page.locator("#grCountLabel")).toContainText("1");
     await page.locator("#closeReader").click();
-    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:enabled")).toHaveCount(15);
+});
+
+test("queued circles open without recording future progress; Isha Sunnah has specific guidance", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Choose a city instead", { exact: true }).click();
+    await page.locator("#v16City").selectOption("Dubai");
+    await page.getByRole("button", { name: "Use this city" }).click();
+    await page.locator('[data-v17-tomorrow="isha-after"]').click();
+    await expect(page.locator("#v18SunnahGuide")).toBeVisible();
+    await expect(page.locator("#v18SunnahBody")).toContainText("2 rak'ahs");
+    await expect(page.locator("#v18SunnahBody")).toContainText("No particular surah");
+    await page.locator("#v18SunnahRead").click();
+    await expect(page.locator(".gr-title")).toContainText("Tomorrow preview");
+    await page.locator("#closeReader").click();
+    await page.locator('[data-v17-tomorrow="evening"]').click();
+    await expect(page.locator(".gr-index")).toContainText("24");
+    await page.locator("#closeReader").click();
+    await expect(page.locator(".footer")).toHaveCount(0);
 });
