@@ -3,9 +3,12 @@ import { cities, cityLabel, cityOptions, regionalMethod, locationSchema } from "
 import { providerZone } from "../v15/domain/provider-zones";
 import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
+import { buildDailyRecitations, referenceMorning, referenceEvening } from "./data/daily-recitations";
+import { dailyWindows, priorityCircles, timeTestPresets } from "../v15/domain/daily-windows";
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
+import { fitRecitation, releaseRecitationFit } from "./ui/recitation-fit.js";
 import { renderDock, renderPage } from "../v15/runtime/react-mount";
 
 ("use strict");
@@ -65,6 +68,7 @@ const defaults = {
     homeView: "timeline",
     readingLayout: "scroll",
     visualEffects: false,
+    priorityPulse: true,
     skyClock: true,
     skyMotion: true,
     ambientBackground: true,
@@ -75,7 +79,7 @@ const defaults = {
     idleReminder: false,
     developerMode: false,
     readerHand: "right",
-    readerCounter: "tap",
+    readerCounter: "slide",
     readerNav: "buttons",
     gestureSensitivity: "normal",
     tasbihVariant: "100",
@@ -102,7 +106,12 @@ if (!prefs.accessibleReaderV1) {
 }
 delete prefs.easyMode;
 prefs.font = readingPreferences(prefs).font;
-prefs.readerCounter = "tap";
+// Restore the original bead experience once; retain future explicit choices.
+if (!prefs.tasbeehV17) {
+    prefs.readerCounter = "slide";
+    prefs.tasbeehV17 = true;
+}
+if (!["slide", "tap"].includes(prefs.readerCounter)) prefs.readerCounter = "slide";
 prefs.readerNav = "buttons";
 // Asr calculation is independent of jurisprudential guidance.
 delete prefs.madhhab;
@@ -1149,6 +1158,11 @@ document.addEventListener("change", (e) => {
     }
     if (id === "tasbihVariant") {
         prefs.tasbihVariant = e.target.value;
+        save();
+        return;
+    }
+    if (id === "priorityPulse") {
+        prefs.priorityPulse = e.target.checked;
         save();
         return;
     }
@@ -2593,7 +2607,7 @@ function grCounterHTML(d, n) {
     if (!d.n || prefs.readerCounter === "hidden") return "";
     let slide = prefs.readerCounter !== "tap",
         complete = n >= d.n;
-    return `<div class="gr-count ${slide ? "" : "tap"} ${slide && prefs.readerHand === "left" ? "left" : ""} ${complete ? "complete" : ""}" id="grCount"><div class="gr-countinfo"><div class="gr-countnum" id="grCountLabel" role="status" aria-live="polite">${n} <small>/ ${d.n}</small></div><div class="gr-mini-progress" aria-hidden="true"><i style="width:${(n / d.n) * 100}%"></i></div><p class="gr-hint">${complete ? "Recitation count reached" : slide ? "Slide down to count · up to undo" : "Tap after reciting"}</p>${slide ? '<div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ' + (n === 0 ? "disabled" : "") + '>−</button><button id="grPlus" aria-label="Count one recitation" ' + (complete ? "disabled" : "") + '>+</button><button id="grReset" aria-label="Reset counter">↺</button></div>' : `<button class="gr-tap" id="grPlus" ${complete ? "disabled" : ""}>${complete ? "Count complete" : "Tap to count"}</button><div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ${n === 0 ? "disabled" : ""}>−</button><button id="grReset" aria-label="Reset counter">↺</button></div>`}</div>${slide ? `<div id="grBeadZone" class="gr-beadzone ${complete ? "complete" : ""}" role="img" aria-label="Slide down to count one recitation, slide up to undo. Buttons provide the same actions.">${grBeadSVG(n, d.n)}<span class="gr-slidearrow" aria-hidden="true">${complete ? "✓" : "↓"}</span></div>` : ""}</div>`;
+    return `<div class="gr-count ${slide ? "" : "tap"} ${slide && prefs.readerHand === "left" ? "left" : ""} ${complete ? "complete" : ""}" id="grCount"><div class="gr-countinfo"><div class="gr-countnum" id="grCountLabel" role="status" aria-live="polite">${n} <small>/ ${d.n}</small></div><div class="gr-mini-progress" aria-hidden="true"><i style="width:${(n / d.n) * 100}%"></i></div><p class="gr-hint">${complete ? "Recitation count reached" : slide ? "Slide down to count · up to undo" : "Tap after reciting"}</p>${slide ? '<div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ' + (n === 0 ? "disabled" : "") + '>−</button><button id="grPlus" aria-label="Count one recitation" ' + (complete ? "disabled" : "") + '>+</button><button id="grReset" aria-label="Reset counter">↺</button></div>' : `<button class="gr-tap" id="grPlus" ${complete ? "disabled" : ""}>${complete ? "Count complete" : "Tap to count"}</button><div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ${n === 0 ? "disabled" : ""}>−</button><button id="grReset" aria-label="Reset counter">↺</button></div>`}</div>${slide ? `<div id="grBeadZone" class="gr-beadzone ${complete ? "complete" : ""}" role="button" tabindex="0" aria-label="Tap or slide down to count one recitation, slide up to undo. Buttons provide the same actions.">${grBeadSVG(n, d.n)}<span class="gr-slidearrow" aria-hidden="true">${complete ? "✓" : "↓"}</span></div>` : ""}</div>`;
 }
 function grUpdateCount(delta, reset = false) {
     let d = grCurrent();
@@ -3315,6 +3329,7 @@ let labSnapshot = null,
     labFrame = 0,
     labLeaving = false;
 const labCities = cities;
+let v17TesterEnabled = false;
 const lab = document.createElement("aside");
 lab.id = "timeLab";
 lab.setAttribute("aria-label", "Developer time simulator");
@@ -3322,7 +3337,7 @@ lab.innerHTML = `<button id="timeLabToggle" type="button" aria-controls="timeLab
     .map(([city, label]) => `<option value="${escapeHtml(city)}">${escapeHtml(label)}</option>`)
     .join(
         "",
-    )}</select><div id="timeLabZone" class="lab-meta"></div><div id="timeLabTimes" class="lab-meta"></div><button id="timeLabApi" type="button">Load provider API times</button><div id="timeLabApiStatus" class="lab-meta" role="status"></div><div id="timeLabComparison" class="lab-meta"></div><label for="timeLabDate">Preview date</label><input type="date" id="timeLabDate"><div id="timeLabTrack"><input id="timeLabRange" type="range" min="0" max="1439" step="1" aria-label="Preview time of day"><div id="timeLabTicks" aria-hidden="true"></div></div><button id="timeLabReset" type="button">Return to live</button><div id="timeLabHelp">Choose a city, date or time. Return to live restores your saved location.</div></div>`;
+    )}</select><div id="timeLabZone" class="lab-meta"></div><div id="timeLabTimes" class="lab-meta"></div><button id="timeLabApi" type="button">Load provider API times</button><div id="timeLabApiStatus" class="lab-meta" role="status"></div><div id="timeLabComparison" class="lab-meta"></div><label for="timeLabDate">Preview date</label><input type="date" id="timeLabDate"><label for="timeLabPreset">Jump to worship period</label><select id="timeLabPreset"><option value="">Choose a period</option></select><label for="timeLabExact">Exact local time</label><input id="timeLabExact" type="time" step="60"><div id="timeLabTrack"><input id="timeLabRange" type="range" min="0" max="1439" step="1" aria-label="Preview time of day"><div id="timeLabTicks" aria-hidden="true"></div></div><button id="timeLabClear" type="button">Clear test recitation progress</button><button id="timeLabReset" type="button">Return to live</button><div id="timeLabHelp">Choose a city, date or time. Return to live restores your saved location.</div></div>`;
 lab.hidden = true;
 document.body.append(lab);
 function labClone(o) {
@@ -3530,7 +3545,7 @@ function labQueue() {
     if (!labFrame) labFrame = requestAnimationFrame(labApply);
 }
 function labUpdate() {
-    lab.hidden = page !== "Today" || (!prefs.developerMode && !previewTime);
+    lab.hidden = page !== "Today" || (!prefs.developerMode && !previewTime && !v17TesterEnabled);
     lab.classList.toggle("lab-open", labOpen);
     document.body.classList.toggle("lab-expanded", page === "Today" && labOpen && !lab.hidden);
     $("#timeLabBody").hidden = !labOpen;
@@ -3555,6 +3570,13 @@ function labUpdate() {
         : "Times unavailable";
     $("#timeLabDate").value = st.date;
     $("#timeLabRange").value = st.min;
+    $("#timeLabExact").value = String(Math.floor(st.min / 60)).padStart(2, "0") + ":" + String(st.min % 60).padStart(2, "0");
+    $("#timeLabExact").disabled = !st.t.valid;
+    $("#timeLabPreset").disabled = !st.t.valid;
+    $("#timeLabPreset").innerHTML = '<option value="">Choose a period</option>' + timeTestPresets(st).map(({ label, minute }) =>
+        '<option value="' + minute + '">' + escapeHtml(label + " · " + fmt(minute)) + '</option>'
+    ).join("");
+    $("#timeLabClear").disabled = !previewTime;
     $("#timeLabRange").setAttribute(
         "aria-valuetext",
         fmt(st.min) + " · " + periodLabel(st.stage, st),
@@ -3615,7 +3637,36 @@ $("#timeLabToggle").addEventListener("click", () => {
 });
 $("#timeLabRange").addEventListener("input", labQueue);
 $("#timeLabDate").addEventListener("change", labQueue);
-$("#timeLabReset").addEventListener("click", () => labReset());
+$("#timeLabPreset").addEventListener("change", () => {
+    const value = $("#timeLabPreset").value;
+    if (!value) return;
+    $("#timeLabRange").value = value;
+    // Collapse the panel so every featured circle stays accessible on phones.
+    labOpen = false;
+    labApply();
+});
+$("#timeLabExact").addEventListener("change", () => {
+    const value = $("#timeLabExact").value;
+    if (!/^\d{2}:\d{2}$/.test(value)) return;
+    const [h, m] = value.split(":").map(Number);
+    if (h > 23 || m > 59) return;
+    $("#timeLabRange").value = String(h * 60 + m);
+    labOpen = false;
+    labApply();
+});
+$("#timeLabClear").addEventListener("click", () => {
+    if (!previewTime) return;
+    y13Test = {};
+    render();
+});
+$("#timeLabReset").addEventListener("click", () => {
+    if (v17TesterEnabled) {
+        v17TesterEnabled = false;
+        labOpen = false;
+    }
+    labReset();
+    labUpdate();
+});
 // Exit test mode before any other page opens. Real preference changes remain persistent.
 document.addEventListener(
     "click",
@@ -4661,7 +4712,32 @@ function y13ReaderProgress() {
 const y13Draw = drawReader;
 drawReader = function () {
     y13Draw();
+    if (y13Active?.plan?.key.includes("|v17|")) {
+        const d = grCurrent();
+        $(".gr-review")?.remove();
+        $(".gr-tools")?.remove();
+        $("#grInfoBody")?.remove();
+        const skip = document.createElement("button");
+        skip.id = "grSkip";
+        skip.type = "button";
+        skip.textContent = "Skip";
+        skip.setAttribute("aria-label", "Skip this recitation without completing it");
+        $("#grNext")?.before(skip);
+        skip.addEventListener("click", () => {
+            if (!y13Active || !readerState) return;
+            // Bypass the normal confirmation path. A skip never marks the item done.
+            if (readerState.index === readerState.items.length - 1) closeReader();
+            else y13Move(1);
+        });
+        const evidence = $(".gr-source");
+        if (evidence && d.sourceUrl) {
+            evidence.innerHTML = '<a href="' + escapeHtml(httpsLink(d.sourceUrl)) +
+                '" target="_blank" rel="noopener noreferrer">' + escapeHtml((refs[d.book] || d.book) + " " + d.num) +
+                '</a> · ' + escapeHtml(d.grade);
+        }
+    }
     y13ReaderProgress();
+    if (y13Active?.plan?.key.includes("|v17|")) fitRecitation($("#readerContent"), readingPreferences(prefs).font);
 };
 const y13UpdateCount = grUpdateCount;
 grUpdateCount = function (delta, reset = false) {
@@ -4675,6 +4751,7 @@ grUpdateCount = function (delta, reset = false) {
 const y13Close = closeReader;
 closeReader = function () {
     let guided = !!y13Active;
+    releaseRecitationFit();
     y13Close();
     y13Active = null;
     $("#reader").classList.remove("y13-guided");
@@ -4708,6 +4785,9 @@ function y13Start(id) {
         showStatus("The prayer period has changed. Choose the current remembrance.");
         return;
     }
+    startRecitationPlan(plan);
+}
+function startRecitationPlan(plan) {
     const record = y13Record(plan);
     record.started = true;
     y13Save();
@@ -5094,15 +5174,15 @@ document.addEventListener(
 // V13.4 — guided tasbih: a larger bead surface and explicit progression.
 // The counter remains manually controlled; swiping the reading area cannot skip a required count.
 // The single reader counter uses explicit taps and the existing count guards.
+const v17OriginalBeads = grCounterHTML;
 grCounterHTML = function (d, n) {
-    return tapCounter(d.n, n);
+    return prefs.readerCounter === "slide" ? v17OriginalBeads(d, n) : tapCounter(d.n, n);
 };
 // Wrap the existing drag binding. Only a genuine short tap adds a count;
 // a drag is handled by the original listener, avoiding a double increment.
 const v134Bind = grBindBeads;
 grBindBeads = function () {
     v134Bind();
-    if (!y13Active) return;
     const z = $("#grBeadZone");
     if (!z) return;
     let tap = null;
@@ -5146,7 +5226,8 @@ y13ReaderProgress = function () {
     if (hint && grCurrent()?.n)
         hint.textContent = v134CanAdvance()
             ? "Count reached"
-            : grCurrent().n - grCount() + " remaining";
+            : grCurrent().n - grCount() + " remaining · " +
+                (prefs.readerCounter === "slide" ? "Tap / slide down · slide up to undo" : "Tap to count");
 };
 const v134Move = grMove;
 grMove = function (dir) {
@@ -5375,6 +5456,9 @@ document.addEventListener(
 );
 // Register additional optional duas once; no modification of Home's ordered collections.
 extendRecitations(db, dua);
+refs.adab = "Al-Adab Al-Mufrad";
+refs.reference = "Reference collection";
+db.push(...buildDailyRecitations(db));
 document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-v137-refresh]")) return;
     v137Seed = (Math.random() * 4294967296) >>> 0;
@@ -5670,35 +5754,155 @@ function journeyOpen(item) {
     $("#journeyGuideBody").scrollTop = 0;
     $("#journeyGuideClose").focus({ preventScroll: true });
 }
-const oldJourneyDashboard = dashboard;
+// V17 Home: the user's exact daily sequence; no beginner lesson or unrelated suggestions.
+const commonSunnahDuas = ["v17-ruku", "v17-sujud", "v17-before-salam"];
+function v17Plans(s) {
+    const postIds = prefs.tasbihVariant === "34"
+        ? [...post.slice(0, 4), "subhan34set", "hamd34set", "takbir34set", ...post.slice(8)]
+        : [...post];
+    const ids = {
+        tahajjud: ["nightAwake", "v17-tahajjud-opening", "v17-before-salam"],
+        "fajr-sunnah": ["v17-fajr-kafirun", "v17-fajr-ikhlas", "v17-before-salam"],
+        fajr: [...postIds, "fajrProvision"],
+        morning: referenceMorning,
+        duha: ["v17-duha-forgiveness"],
+        "dhuhr-before": commonSunnahDuas,
+        dhuhr: postIds,
+        "dhuhr-after": commonSunnahDuas,
+        asr: postIds,
+        evening: referenceEvening,
+        maghrib: postIds,
+        "maghrib-after": commonSunnahDuas,
+        isha: postIds,
+        "isha-after": commonSunnahDuas,
+        witr: ["v17-witr-qunut", "afterWitr"],
+    };
+    return dailyWindows(s).map((w) => {
+        const recitations = ids[w.id];
+        return {
+            ...w,
+            ids: recitations,
+            key: w.date + "|v17|" + w.id + "|" + recitations.join(","),
+            kind: "Dhikr & dua",
+            desc: w.label,
+            conditional: false,
+        };
+    });
+}
+let v17CircleAlternate = 0;
+let v17CirclePeriod = "";
 dashboard = function (s) {
-    if (y14View === "more") return oldJourneyDashboard(s);
     focusStage = null;
     displayedGuide = null;
     visibleTasks = [];
     sectionScope = "Today|" + s.stage;
-    const items = journeyItems(s),
-        primary = visibleJourney(items).primary;
-    const key = s.stage + "|" + (primary?.id || "done") + "|" + !!previewTime,
-        animate = key !== journeyAnimationKey && motionAllowed();
-    journeyAnimationKey = key;
-    return createElement(JourneyHome, {
-        s,
-        items,
-        occasions: occasionChoices(y13Plans(s), y13Stats),
-        escape: escapeHtml,
-        periodLabel,
-        fmt,
-        clock,
-        duration,
-        preview: !!previewTime,
-        animate,
-        locationLabel: locationLabel(),
-        locationMessage,
-        locationMode: prefs.locationMode,
-        cityNames: cityOptions.map(([city]) => city),
+    const testerButton = '<button type="button" class="v17-test-launch" data-v17-time-test>' +
+        (previewTime ? "Adjust test time" : "Open time tester") + '</button>';
+    if (!s.t.valid) {
+        return '<section class="home-timetable location-setup v16-setup">' + testerButton +
+            '<h2>Set your prayer location</h2><button type="button" class="primary" data-use-location>Use my current location</button>' +
+            '<p class="small" data-location-status role="status">' + escapeHtml(locationMessage) + '</p>' +
+            '<details class="journey-fold"><summary>Choose a city instead</summary><label for="v16City">City</label>' +
+            '<select id="v16City"><option value="">Select a city</option>' +
+            cityOptions.map(([city, label]) => '<option value="' + escapeHtml(city) + '">' + escapeHtml(label) + '</option>').join("") +
+            '</select><button type="button" class="primary" data-v16-city disabled>Use this city</button>' +
+            '<button type="button" class="secondary" data-nav="Settings">Other location options</button></details></section>';
+    }
+    const period = s.date + "|" + s.stage + "|" + !!previewTime;
+    if (period !== v17CirclePeriod) {
+        v17CirclePeriod = period;
+        v17CircleAlternate = 0;
+    }
+    const plans = v17Plans(s).map((p) => {
+        const stats = y13Stats(p);
+        return { ...p, stats, complete: stats.left === 0 };
     });
+    const { main, rest, priority, alternatives } = priorityCircles(s, plans, v17CircleAlternate);
+    const circle = (p, mainSlot = -1, tomorrow = false) => {
+        const featured = !tomorrow && mainSlot >= 0;
+        const enabled = featured && p.active;
+        const first = featured && mainSlot === 0;
+        const pulse = enabled && p.id === priority && prefs.priorityPulse !== false;
+        const progress = Math.round(100 * p.stats.finished / Math.max(1, p.stats.total));
+        const status = tomorrow ? "Tomorrow" : p.complete ? "Complete" : !p.active ? "Outside window" :
+            !featured ? "Available · queued" : p.stats.finished + " / " + p.stats.total;
+        const name = p.title + (p.id === "dhuhr-before" ? " (before)" : p.id === "dhuhr-after" ? " (after)" : "");
+        return '<button type="button" class="v17-orb ' +
+            (first ? "v17-orb-primary " : featured ? "v17-orb-secondary " : "v17-orb-mini ") +
+            (enabled ? "is-available " : "is-locked ") + (p.complete ? "is-complete " : "") +
+            (pulse ? "v17-pulse " : "") + (!tomorrow && p.id === priority ? "is-priority" : "") +
+            (tomorrow ? '" data-v17-tomorrow="' : '" data-v17-collection="') + escapeHtml(p.id) + '" aria-label="' +
+            escapeHtml(name + " · " + status + (!tomorrow && p.id === priority ? " · Recommended now" : "")) +
+            '"' + (enabled ? "" : " disabled") + '>' +
+            '<svg class="v17-orb-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle class="v17-orb-track" cx="50" cy="50" r="47"/>' +
+            '<circle class="v17-orb-progress" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="' +
+            progress + ' 100"/></svg><span class="v17-orb-copy">' +
+            (!tomorrow && p.id === priority ? '<span class="v17-now">Recommended now</span>' : "") +
+            '<strong>' + escapeHtml(p.title) + '</strong>' +
+            '<small>' + escapeHtml(p.id === "dhuhr-before" ? "Before Dhuhr" : p.id === "dhuhr-after" ? "After Dhuhr" : status) +
+            '</small>' + (featured && (p.id === "dhuhr-before" || p.id === "dhuhr-after") ?
+            '<small>' + escapeHtml(status) + '</small>' : "") + '</span></button>';
+    };
+    const nextDate = addDay(s.date, 1);
+    // Tomorrow is a read-only plan; do not create or copy progress records.
+    const nextWeekday = new Date(nextDate + "T12:00:00Z").getUTCDay();
+    const tomorrow = plans.map((p) => ({
+        ...p,
+        date: nextDate,
+        title: p.id === "dhuhr" ? (nextWeekday === 5 ? "Jumuʿah / Dhuhr Salah" : "Dhuhr Salah") : p.title,
+        active: false,
+        complete: false,
+        stats: { finished: 0, left: p.ids.length, total: p.ids.length },
+    }));
+    const tomorrowLabel = new Date(nextDate + "T12:00:00Z").toLocaleDateString("en-GB", {
+        weekday: "long", day: "numeric", month: "long", timeZone: "UTC",
+    });
+    return '<div class="v17-home">' + testerButton + '<section class="v16-current v17-current" aria-label="Current worship period">' +
+        '<div><span class="v16-overline">' + (previewTime ? "Test preview" : "Daily remembrance") +
+        '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) +
+        '</p></div><div class="v16-current-clock"><b id="clock">' + clock(s.min) + '</b></div></section>' +
+        '<h3 class="v17-priority-heading">Priority now</h3><section class="v17-orbit" aria-label="Current recitation collections">' +
+        '<div class="v17-orbit-main">' + (main[0] ? circle(main[0], 0) : "") + '</div>' +
+        '<div class="v17-orbit-companions">' + main.slice(1).map((p, i) => circle(p, i + 1)).join("") +
+        '</div>' + (alternatives ? '<button class="v17-alternate" type="button" data-v17-alternate>Next available circle</button>' : "") +
+        '</section><section class="v17-rest" aria-label="Remaining daily recitation collections">' +
+        '<h3>Today · remaining schedule</h3><ol class="v17-mini-grid">' +
+        rest.map((p) => '<li>' + circle(p) + '</li>').join("") +
+        '</ol></section><section class="v17-rest v17-tomorrow" aria-label="Tomorrow’s schedule">' +
+        '<h3>Tomorrow <small>' + escapeHtml(tomorrowLabel) + '</small></h3><ol class="v17-mini-grid">' +
+        tomorrow.map((p) => '<li>' + circle(p, -1, true) + '</li>').join("") +
+        '</ol></section></div>';
 };
+document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-v17-time-test]")) {
+        v17TesterEnabled = true;
+        labOpen = true;
+        const st = state();
+        if (!previewTime && st.t.valid) labStart(st.date, st.min);
+        render();
+        $("#timeLabToggle").focus({ preventScroll: true });
+        return;
+    }
+    if (e.target.closest("[data-v17-alternate]")) {
+        v17CircleAlternate++;
+        render();
+        document.querySelector("[data-v17-alternate]")?.focus({ preventScroll: true });
+        return;
+    }
+    const button = e.target.closest("[data-v17-collection]");
+    if (!button || button.disabled) return;
+    const plan = v17Plans(state()).find((p) => p.id === button.dataset.v17Collection);
+    if (!plan?.active) {
+        render();
+        return;
+    }
+    if (previewTime && labOpen) {
+        labOpen = false;
+        labUpdate();
+    }
+    startRecitationPlan(plan);
+});
 $("#journeyGuide")?.addEventListener("close", () => {
     journeySelected = null;
 });
