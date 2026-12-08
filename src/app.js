@@ -4,7 +4,7 @@ import { providerZone } from "../v15/domain/provider-zones";
 import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
 import { buildDailyRecitations, referenceMorning, referenceEvening } from "./data/daily-recitations";
-import { dailyWindows, priorityCircles } from "../v15/domain/daily-windows";
+import { dailyWindows, priorityCircles, timeTestPresets } from "../v15/domain/daily-windows";
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
@@ -3328,6 +3328,7 @@ let labSnapshot = null,
     labFrame = 0,
     labLeaving = false;
 const labCities = cities;
+let v17TesterEnabled = false;
 const lab = document.createElement("aside");
 lab.id = "timeLab";
 lab.setAttribute("aria-label", "Developer time simulator");
@@ -3335,7 +3336,7 @@ lab.innerHTML = `<button id="timeLabToggle" type="button" aria-controls="timeLab
     .map(([city, label]) => `<option value="${escapeHtml(city)}">${escapeHtml(label)}</option>`)
     .join(
         "",
-    )}</select><div id="timeLabZone" class="lab-meta"></div><div id="timeLabTimes" class="lab-meta"></div><button id="timeLabApi" type="button">Load provider API times</button><div id="timeLabApiStatus" class="lab-meta" role="status"></div><div id="timeLabComparison" class="lab-meta"></div><label for="timeLabDate">Preview date</label><input type="date" id="timeLabDate"><div id="timeLabTrack"><input id="timeLabRange" type="range" min="0" max="1439" step="1" aria-label="Preview time of day"><div id="timeLabTicks" aria-hidden="true"></div></div><button id="timeLabReset" type="button">Return to live</button><div id="timeLabHelp">Choose a city, date or time. Return to live restores your saved location.</div></div>`;
+    )}</select><div id="timeLabZone" class="lab-meta"></div><div id="timeLabTimes" class="lab-meta"></div><button id="timeLabApi" type="button">Load provider API times</button><div id="timeLabApiStatus" class="lab-meta" role="status"></div><div id="timeLabComparison" class="lab-meta"></div><label for="timeLabDate">Preview date</label><input type="date" id="timeLabDate"><label for="timeLabPreset">Jump to worship period</label><select id="timeLabPreset"><option value="">Choose a period</option></select><label for="timeLabExact">Exact local time</label><input id="timeLabExact" type="time" step="60"><div id="timeLabTrack"><input id="timeLabRange" type="range" min="0" max="1439" step="1" aria-label="Preview time of day"><div id="timeLabTicks" aria-hidden="true"></div></div><button id="timeLabClear" type="button">Clear test recitation progress</button><button id="timeLabReset" type="button">Return to live</button><div id="timeLabHelp">Choose a city, date or time. Return to live restores your saved location.</div></div>`;
 lab.hidden = true;
 document.body.append(lab);
 function labClone(o) {
@@ -3543,7 +3544,7 @@ function labQueue() {
     if (!labFrame) labFrame = requestAnimationFrame(labApply);
 }
 function labUpdate() {
-    lab.hidden = page !== "Today" || (!prefs.developerMode && !previewTime);
+    lab.hidden = page !== "Today" || (!prefs.developerMode && !previewTime && !v17TesterEnabled);
     lab.classList.toggle("lab-open", labOpen);
     document.body.classList.toggle("lab-expanded", page === "Today" && labOpen && !lab.hidden);
     $("#timeLabBody").hidden = !labOpen;
@@ -3568,6 +3569,13 @@ function labUpdate() {
         : "Times unavailable";
     $("#timeLabDate").value = st.date;
     $("#timeLabRange").value = st.min;
+    $("#timeLabExact").value = String(Math.floor(st.min / 60)).padStart(2, "0") + ":" + String(st.min % 60).padStart(2, "0");
+    $("#timeLabExact").disabled = !st.t.valid;
+    $("#timeLabPreset").disabled = !st.t.valid;
+    $("#timeLabPreset").innerHTML = '<option value="">Choose a period</option>' + timeTestPresets(st).map(({ label, minute }) =>
+        '<option value="' + minute + '">' + escapeHtml(label + " · " + fmt(minute)) + '</option>'
+    ).join("");
+    $("#timeLabClear").disabled = !previewTime;
     $("#timeLabRange").setAttribute(
         "aria-valuetext",
         fmt(st.min) + " · " + periodLabel(st.stage, st),
@@ -3628,7 +3636,36 @@ $("#timeLabToggle").addEventListener("click", () => {
 });
 $("#timeLabRange").addEventListener("input", labQueue);
 $("#timeLabDate").addEventListener("change", labQueue);
-$("#timeLabReset").addEventListener("click", () => labReset());
+$("#timeLabPreset").addEventListener("change", () => {
+    const value = $("#timeLabPreset").value;
+    if (!value) return;
+    $("#timeLabRange").value = value;
+    // Collapse the panel so every featured circle stays accessible on phones.
+    labOpen = false;
+    labApply();
+});
+$("#timeLabExact").addEventListener("change", () => {
+    const value = $("#timeLabExact").value;
+    if (!/^\d{2}:\d{2}$/.test(value)) return;
+    const [h, m] = value.split(":").map(Number);
+    if (h > 23 || m > 59) return;
+    $("#timeLabRange").value = String(h * 60 + m);
+    labOpen = false;
+    labApply();
+});
+$("#timeLabClear").addEventListener("click", () => {
+    if (!previewTime) return;
+    y13Test = {};
+    render();
+});
+$("#timeLabReset").addEventListener("click", () => {
+    if (v17TesterEnabled) {
+        v17TesterEnabled = false;
+        labOpen = false;
+    }
+    labReset();
+    labUpdate();
+});
 // Exit test mode before any other page opens. Real preference changes remain persistent.
 document.addEventListener(
     "click",
@@ -5744,8 +5781,10 @@ dashboard = function (s) {
     displayedGuide = null;
     visibleTasks = [];
     sectionScope = "Today|" + s.stage;
+    const testerButton = '<button type="button" class="v17-test-launch" data-v17-time-test>' +
+        (previewTime ? "Adjust test time" : "Open time tester") + '</button>';
     if (!s.t.valid) {
-        return '<section class="home-timetable location-setup v16-setup">' +
+        return '<section class="home-timetable location-setup v16-setup">' + testerButton +
             '<h2>Set your prayer location</h2><button type="button" class="primary" data-use-location>Use my current location</button>' +
             '<p class="small" data-location-status role="status">' + escapeHtml(locationMessage) + '</p>' +
             '<details class="journey-fold"><summary>Choose a city instead</summary><label for="v16City">City</label>' +
@@ -5790,7 +5829,7 @@ dashboard = function (s) {
             '</small>' + (featured && (p.id === "dhuhr-before" || p.id === "dhuhr-after") ?
             '<small>' + escapeHtml(status) + '</small>' : "") + '</span></button>';
     };
-    return '<div class="v17-home"><section class="v16-current v17-current" aria-label="Current worship period">' +
+    return '<div class="v17-home">' + testerButton + '<section class="v16-current v17-current" aria-label="Current worship period">' +
         '<div><span class="v16-overline">' + (previewTime ? "Test preview" : "Daily remembrance") +
         '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) +
         '</p></div><div class="v16-current-clock"><b id="clock">' + clock(s.min) + '</b></div></section>' +
@@ -5804,6 +5843,15 @@ dashboard = function (s) {
         '</ol></section></div>';
 };
 document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-v17-time-test]")) {
+        v17TesterEnabled = true;
+        labOpen = true;
+        const st = state();
+        if (!previewTime && st.t.valid) labStart(st.date, st.min);
+        render();
+        $("#timeLabToggle").focus({ preventScroll: true });
+        return;
+    }
     if (e.target.closest("[data-v17-alternate]")) {
         v17CircleAlternate++;
         render();

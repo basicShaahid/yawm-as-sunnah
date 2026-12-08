@@ -167,3 +167,32 @@ test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
         await expect(evening).toBeDisabled();
     });
 });
+
+test("V17 homepage exposes an isolated time tester and exact local time", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Choose a city instead", { exact: true }).click();
+    await page.locator("#v16City").selectOption("Dubai");
+    await page.getByRole("button", { name: "Use this city" }).click();
+    const saved = await page.evaluate(() => localStorage.getItem("yas-prefs"));
+    await page.getByRole("button", { name: "Open time tester" }).click();
+    await expect(page.locator("#timeLabBody")).toBeVisible();
+    await expect(page.locator("#timeLabPreset option")).toHaveCount(13);
+    const asr = await page.locator("#timeLabPreset option").filter({ hasText: "Asr / evening adhkar" }).getAttribute("value");
+    await page.locator("#timeLabPreset").selectOption(asr!);
+    await expect(page.locator("#timeLabBody")).toBeHidden();
+    await expect(page.locator(".lab-banner")).toBeVisible();
+    await expect(page.locator('[data-v17-collection="evening"]')).toBeEnabled();
+    await page.getByRole("button", { name: "Adjust test time" }).click();
+    const isha = await page.locator("#timeLabPreset option").filter({ hasText: "Isha boundary" }).getAttribute("value");
+    await page.locator("#timeLabPreset").selectOption(isha!);
+    await expect(page.locator('[data-v17-collection="evening"]')).toBeDisabled();
+    await page.getByRole("button", { name: "Adjust test time" }).click();
+    await page.locator("#timeLabExact").fill("03:00");
+    await expect(page.locator("#timeLabBody")).toBeHidden();
+    await page.getByRole("button", { name: "Adjust test time" }).click();
+    await expect(page.locator("#timeLabExact")).toHaveValue("03:00");
+    await page.locator("#timeLabClear").click();
+    await page.locator("#timeLabReset").click();
+    await expect(page.locator(".lab-banner")).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem("yas-prefs"))).toBe(saved);
+});

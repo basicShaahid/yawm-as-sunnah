@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyOrderV17, dailyWindows, priorityCircles } from "./daily-windows";
+import { dailyOrderV17, dailyWindows, priorityCircles, timeTestPresets } from "./daily-windows";
 import { classify, type Times } from "./prayer";
 import { buildDailyRecitations, referenceEvening, referenceMorning } from "../../src/data/daily-recitations";
 import { db } from "../../src/data/recitations";
@@ -63,5 +63,18 @@ describe("V17 priority circles", () => {
     it("allows another eligible night collection to occupy the third circle", () => {
         expect(view(1210).alternatives).toBe(1);
         expect(view(1210, [], 1).main.map(p => p.id)).toContain("tahajjud");
+    });
+});
+
+describe("V17 time tester checkpoints", () => {
+    it("uses selected timetable boundaries rather than fixed clock times", () => {
+        const s = classify("2026-12-08", 600, t, t, t);
+        const presets = timeTestPresets(s);
+        expect(presets).toHaveLength(12);
+        expect(presets.find(p => p.label === "Isha boundary")?.minute).toBe(t.Isha);
+        expect(presets.find(p => p.label === "Last minute of evening adhkar")?.minute).toBe(t.Isha - 1);
+        expect(presets.find(p => p.label.startsWith("Asr /"))?.minute).toBe(t.Asr);
+        expect(presets.every(p => p.minute >= 0 && p.minute < 1440)).toBe(true);
+        expect(timeTestPresets({...s, t: {...t, valid: false}})).toEqual([]);
     });
 });

@@ -77,3 +77,24 @@ export function priorityCircles<T extends CirclePlan>(s: ClockState, plans: T[],
         alternatives: Math.max(0, companions.length - 1),
     };
 }
+
+// Test-only checkpoints derived from the selected city's timetable.
+export function timeTestPresets(s: ClockState): { label: string; minute: number }[] {
+    const t = s.t;
+    if (!t.valid) return [];
+    const rows = [
+        { label: "Tahajjud / Witr", minute: Math.max(0, t.Fajr - 30) },
+        { label: "Fajr Sunnah / Fajr / morning adhkar", minute: t.Fajr },
+        { label: "Fajr closing window", minute: Math.max(t.Fajr, t.Sunrise - 5) },
+        { label: "Sunrise", minute: t.Sunrise },
+        { label: "Duha / morning adhkar", minute: t.Sunrise + 20 },
+        { label: "Before Dhuhr", minute: Math.max(t.Sunrise, t.Dhuhr - 5) },
+        { label: "Dhuhr and both Sunnah prayers", minute: t.Dhuhr },
+        { label: "Asr / evening adhkar", minute: t.Asr },
+        { label: "Maghrib / evening adhkar", minute: t.Maghrib },
+        { label: "Last minute of evening adhkar", minute: t.Isha - 1 },
+        { label: "Isha boundary", minute: t.Isha },
+        { label: "Isha Sunnah / Witr", minute: Math.min(t.Isha + 5, 1439) },
+    ];
+    return rows.filter((row) => Number.isInteger(row.minute) && row.minute >= 0 && row.minute < 1440);
+}

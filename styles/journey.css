@@ -1287,3 +1287,40 @@ body .v16-occasion-grid button {
     #reader.gesture-reader .gr-bottom { min-height: 0; overflow-y: auto; }
     #reader.gesture-reader .gr-beadzone { min-height: 92px; }
 }
+
+/* V17 preview-only tester: one click from Home, with a scrollable control panel. */
+.v17-test-launch {
+    display: block;
+    min-height: 44px;
+    margin: 0 0 10px auto;
+    padding: 8px 15px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--green);
+    font-size: 13px;
+}
+#timeLab.lab-open {
+    width: min(280px, calc(100vw - 20px));
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+#timeLabPreset, #timeLabExact, #timeLabClear {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12px;
+}
+#timeLabClear:disabled { opacity: 0.5; }
+@media (min-width: 900px) and (max-width: 1350px) {
+    body.lab-expanded .shell {
+        max-width: calc(100% - 295px);
+        margin-right: 295px;
+    }
+}
