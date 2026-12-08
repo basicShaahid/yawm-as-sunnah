@@ -4,7 +4,7 @@ import { providerZone } from "../v15/domain/provider-zones";
 import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
 import { buildDailyRecitations, referenceMorning, referenceEvening } from "./data/daily-recitations";
-import { dailyWindows } from "../v15/domain/daily-windows";
+import { dailyWindows, priorityCircles } from "../v15/domain/daily-windows";
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
@@ -67,6 +67,7 @@ const defaults = {
     homeView: "timeline",
     readingLayout: "scroll",
     visualEffects: false,
+    priorityPulse: true,
     skyClock: true,
     skyMotion: true,
     ambientBackground: true,
@@ -1156,6 +1157,11 @@ document.addEventListener("change", (e) => {
     }
     if (id === "tasbihVariant") {
         prefs.tasbihVariant = e.target.value;
+        save();
+        return;
+    }
+    if (id === "priorityPulse") {
+        prefs.priorityPulse = e.target.checked;
         save();
         return;
     }
@@ -5731,6 +5737,8 @@ function v17Plans(s) {
         };
     });
 }
+let v17CircleAlternate = 0;
+let v17CirclePeriod = "";
 dashboard = function (s) {
     focusStage = null;
     displayedGuide = null;
@@ -5746,30 +5754,72 @@ dashboard = function (s) {
             '</select><button type="button" class="primary" data-v16-city disabled>Use this city</button>' +
             '<button type="button" class="secondary" data-nav="Settings">Other location options</button></details></section>';
     }
-    const plans = v17Plans(s);
-    const rows = plans.map((plan, i) => {
-        const stats = y13Stats(plan), completed = stats.left === 0;
-        const status = completed ? "Complete" : plan.active ? stats.finished + " / " + stats.total : "Outside window";
-        return '<li><button type="button" class="v17-step ' + (plan.active ? "is-active" : "") +
-            (completed ? " is-complete" : "") + '" data-v17-collection="' + plan.id + '"' +
-            (plan.active ? "" : " disabled") + '><span class="v17-step-no">' + String(i + 1).padStart(2, "0") +
-            '</span><span class="v17-step-copy"><strong>' + escapeHtml(plan.title) + '</strong><small>' +
-            escapeHtml(plan.label) + '</small></span><span class="v17-step-status">' + escapeHtml(status) +
-            '</span></button></li>';
-    }).join("");
+    const period = s.date + "|" + s.stage + "|" + !!previewTime;
+    if (period !== v17CirclePeriod) {
+        v17CirclePeriod = period;
+        v17CircleAlternate = 0;
+    }
+    const plans = v17Plans(s).map((p) => {
+        const stats = y13Stats(p);
+        return { ...p, stats, complete: stats.left === 0 };
+    });
+    const { main, rest, priority, alternatives } = priorityCircles(s, plans, v17CircleAlternate);
+    const circle = (p, mainSlot = -1) => {
+        const featured = mainSlot >= 0;
+        const enabled = featured && p.active;
+        const first = mainSlot === 0;
+        const pulse = enabled && p.id === priority && prefs.priorityPulse !== false;
+        const progress = Math.round(100 * p.stats.finished / Math.max(1, p.stats.total));
+        const status = p.complete ? "Complete" : !p.active ? "Outside window" :
+            !featured ? "Available · queued" : p.stats.finished + " / " + p.stats.total;
+        const name = p.title + (p.id === "dhuhr-before" ? " (before)" : p.id === "dhuhr-after" ? " (after)" : "");
+        return '<button type="button" class="v17-orb ' +
+            (first ? "v17-orb-primary " : featured ? "v17-orb-secondary " : "v17-orb-mini ") +
+            (enabled ? "is-available " : "is-locked ") + (p.complete ? "is-complete " : "") +
+            (pulse ? "v17-pulse " : "") + (p.id === priority ? "is-priority" : "") +
+            '" data-v17-collection="' + escapeHtml(p.id) + '" aria-label="' +
+            escapeHtml(name + " · " + status + (p.id === priority ? " · Recommended now" : "")) +
+            '"' + (enabled ? "" : " disabled") + '>' +
+            '<svg class="v17-orb-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle class="v17-orb-track" cx="50" cy="50" r="47"/>' +
+            '<circle class="v17-orb-progress" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="' +
+            progress + ' 100"/></svg><span class="v17-orb-copy">' +
+            (p.id === priority ? '<span class="v17-now">Recommended now</span>' : "") +
+            '<strong>' + escapeHtml(p.title) + '</strong>' +
+            '<small>' + escapeHtml(p.id === "dhuhr-before" ? "Before Dhuhr" : p.id === "dhuhr-after" ? "After Dhuhr" : status) +
+            '</small>' + (featured && (p.id === "dhuhr-before" || p.id === "dhuhr-after") ?
+            '<small>' + escapeHtml(status) + '</small>' : "") + '</span></button>';
+    };
     return '<div class="v17-home"><section class="v16-current v17-current" aria-label="Current worship period">' +
         '<div><span class="v16-overline">' + (previewTime ? "Test preview" : "Daily remembrance") +
         '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) +
         '</p></div><div class="v16-current-clock"><b id="clock">' + clock(s.min) + '</b></div></section>' +
-        '<ol class="v17-timeline" aria-label="Daily worship sequence">' + rows + '</ol></div>';
+        '<section class="v17-orbit" aria-label="Current recitation collections">' +
+        '<div class="v17-orbit-main">' + (main[0] ? circle(main[0], 0) : "") + '</div>' +
+        '<div class="v17-orbit-companions">' + main.slice(1).map((p, i) => circle(p, i + 1)).join("") +
+        '</div>' + (alternatives ? '<button class="v17-alternate" type="button" data-v17-alternate>Next available circle</button>' : "") +
+        '</section><section class="v17-rest" aria-label="Remaining daily recitation collections">' +
+        '<h3>Daily sequence</h3><ol class="v17-mini-grid">' +
+        rest.map((p) => '<li>' + circle(p) + '</li>').join("") +
+        '</ol></section></div>';
 };
 document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-v17-alternate]")) {
+        v17CircleAlternate++;
+        render();
+        document.querySelector("[data-v17-alternate]")?.focus({ preventScroll: true });
+        return;
+    }
     const button = e.target.closest("[data-v17-collection]");
     if (!button || button.disabled) return;
     const plan = v17Plans(state()).find((p) => p.id === button.dataset.v17Collection);
     if (!plan?.active) {
         render();
         return;
+    }
+    if (previewTime && labOpen) {
+        labOpen = false;
+        labUpdate();
     }
     startRecitationPlan(plan);
 });

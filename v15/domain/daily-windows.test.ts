@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyOrderV17, dailyWindows } from "./daily-windows";
+import { dailyOrderV17, dailyWindows, priorityCircles } from "./daily-windows";
 import { classify, type Times } from "./prayer";
 import { buildDailyRecitations, referenceEvening, referenceMorning } from "../../src/data/daily-recitations";
 import { db } from "../../src/data/recitations";
@@ -34,5 +34,34 @@ describe("V17 daily sequence", () => {
         expect(records.find(x => x.id === "v17-e-baqarah-end")?.n).toBe(1);
         expect(records.find(x => x.id === "v17-e-ushhiduka")?.grade).toContain("weak");
         expect(new Set(records.map(x => x.id)).size).toBe(records.length);
+    });
+});
+
+describe("V17 priority circles", () => {
+    const view = (m: number, done: string[] = [], alternate = 0) => {
+        const s = classify("2026-12-08", m, t, t, t);
+        return priorityCircles(s, dailyWindows(s).map(p => ({ ...p, complete: done.includes(p.id) })), alternate);
+    };
+    it("keeps three featured circles and all twelve remaining steps", () => {
+        for (const m of [0, 330, 419, 420, 450, 770, 780, 960, 1140, 1210]) {
+            const v = view(m);
+            expect(v.main).toHaveLength(3);
+            expect(v.rest).toHaveLength(12);
+            expect(new Set([...v.main, ...v.rest].map(p => p.id)).size).toBe(15);
+        }
+    });
+    it("promotes the unfinished priority and respects prayer deadlines", () => {
+        expect(view(330).priority).toBe("fajr-sunnah");
+        expect(view(330, ["fajr-sunnah"]).priority).toBe("fajr");
+        expect(view(415).priority).toBe("fajr");
+        expect(view(1140).priority).toBe("maghrib");
+        expect(view(1140).main.some(p => p.id === "evening" && p.active)).toBe(true);
+    });
+    it("does not pulse when all available recitations are complete", () => {
+        expect(view(970, ["asr", "evening"]).priority).toBeNull();
+    });
+    it("allows another eligible night collection to occupy the third circle", () => {
+        expect(view(1210).alternatives).toBe(1);
+        expect(view(1210, [], 1).main.map(p => p.id)).toContain("tahajjud");
     });
 });

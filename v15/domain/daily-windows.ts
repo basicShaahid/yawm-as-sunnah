@@ -35,3 +35,45 @@ export function dailyWindows(s: ClockState): DailyWindow[] {
     ];
     return rows.map(([id, title, active, date, label]) => ({ id, title, active, date, label }));
 }
+
+// Priority is a UI recommendation only: completing a collection does not mark Salah as prayed.
+export type CirclePlan = DailyWindow & { complete: boolean };
+export function priorityCircles<T extends CirclePlan>(s: ClockState, plans: T[], alternate = 0) {
+    const unfinished = plans.filter((p) => p.active && !p.complete);
+    const complete = plans.filter((p) => p.active && p.complete);
+    const order: DailyId[] =
+        s.stage === "Fajr" ? (s.t.Sunrise - s.min <= 10
+            ? ["fajr", "fajr-sunnah", "morning"] : ["fajr-sunnah", "fajr", "morning"])
+        : s.stage === "Dhuhr" ? (s.t.Asr - s.min <= 10
+            ? ["dhuhr", "dhuhr-before", "dhuhr-after"] : ["dhuhr-before", "dhuhr", "dhuhr-after"])
+        : s.stage === "Asr" ? ["asr", "evening"]
+        : s.stage === "Maghrib" ? ["maghrib", "maghrib-after", "evening"]
+        : s.stage === "Duha" || s.stage === "Sunrise" || s.stage === "Midday" ? ["morning", "duha"]
+        : s.stage === "Tahajjud" ? ["tahajjud", "witr", "isha", "isha-after"]
+        : ["isha", "isha-after", "witr", "tahajjud"];
+    const rank = (p: T) => {
+        const i = order.indexOf(p.id);
+        return i === -1 ? 100 + dailyOrderV17.indexOf(p.id) : i;
+    };
+    unfinished.sort((a, b) => rank(a) - rank(b));
+    complete.sort((a, b) => rank(a) - rank(b));
+    const active = [...unfinished, ...complete];
+    const main = active.slice(0, 2);
+    const companions = active.slice(2);
+    if (companions.length) main.push(companions[alternate % companions.length]);
+    // At quiet boundaries, use upcoming locked circles rather than inventing extra content.
+    const start = plans.findIndex((p) => p.active);
+    const upcoming = [...plans.slice(Math.max(0, start)), ...plans.slice(0, Math.max(0, start))]
+        .filter((p) => !p.active);
+    for (const p of upcoming) {
+        if (main.length === 3) break;
+        main.push(p);
+    }
+    const ids = new Set(main.map((p) => p.id));
+    return {
+        main,
+        rest: plans.filter((p) => !ids.has(p.id)),
+        priority: unfinished[0]?.id ?? null,
+        alternatives: Math.max(0, companions.length - 1),
+    };
+}

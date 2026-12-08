@@ -204,6 +204,7 @@ export function renderSettings({
             "Gradually change colours throughout the day.",
             true,
         ) +
+        toggle("priorityPulse", "Pulse recommended circle", "Gently highlight the highest-priority recitation on Home. Device reduced-motion settings apply.", true) +
         toggle(
             "visualEffects",
             "Animations and reading focus",

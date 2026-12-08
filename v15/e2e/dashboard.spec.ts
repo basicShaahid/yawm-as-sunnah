@@ -11,6 +11,8 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     await expect(page.locator("html")).toHaveCSS("--arab", "42px");
     await expect(page.locator("#timeLab")).toBeHidden();
     await expect(page.locator("[data-v17-collection]")).toHaveCount(15);
+    await expect(page.locator(".v17-orbit [data-v17-collection]")).toHaveCount(3);
+    await expect(page.locator(".v17-rest [data-v17-collection]:disabled")).toHaveCount(12);
     await expect(page.getByText("Everyday duas", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByText("About & religious sources", { exact: true }).click();
@@ -26,6 +28,7 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
         session: sessionStorage.getItem("yas-v13-session"),
     }));
     // The preview has independent progress; confirm a suggested prayer, if present.
+    await page.locator("#timeLabToggle").click();
     const available = page.locator("[data-v17-collection]:enabled").first();
     if (await available.isVisible()) {
         await available.click();
@@ -40,6 +43,7 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
             session: sessionStorage.getItem("yas-v13-session"),
         })),
     ).toEqual(before);
+    await page.locator("#timeLabToggle").click();
     await page.locator("#timeLabReset").click();
     await expect(page.locator(".lab-banner")).toHaveCount(0);
 });
@@ -136,6 +140,8 @@ test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
         await page.locator("#timeLabRange").fill("970");
         const evening = page.locator('[data-v17-collection="evening"]');
         await expect(evening).toBeEnabled();
+        await expect(page.locator('[data-v17-collection="asr"]')).toHaveClass(/is-priority/);
+        await page.locator("#timeLabToggle").click();
         await evening.click();
         await expect(page.locator(".gr-index")).toContainText("24");
         await expect(page.locator("#grBeadZone")).toBeVisible();
@@ -154,6 +160,7 @@ test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
         await expect(page.locator("#grCountLabel")).toContainText("0");
         await page.locator("#closeReader").click();
         await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator("#timeLabToggle").click();
         await page.locator("#timeLabRange").fill("1150");
         await expect(evening).toBeEnabled();
         await page.locator("#timeLabRange").fill("1210");
