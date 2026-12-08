@@ -29,8 +29,8 @@ export function dailyWindows(s: ClockState): DailyWindow[] {
         ["evening", "Evening adhkar", between(t.Asr, t.Isha), s.date, "24 recitations · until Isha"],
         ["maghrib", "Maghrib Salah", maghrib, s.date, "After Salah"],
         ["maghrib-after", "Maghrib Sunnah", maghrib, s.date, "After Maghrib"],
-        ["isha", "Isha Salah", m >= t.Isha, s.date, "After Salah"],
-        ["isha-after", "Isha Sunnah", m >= t.Isha, s.date, "After Isha"],
+        ["isha", "Isha Salah", night, s.nightKey, "After Salah"],
+        ["isha-after", "Isha Sunnah", night, s.nightKey, "After Isha"],
         ["witr", "Witr", night, s.nightKey, "Qunut and after Witr"],
     ];
     return rows.map(([id, title, active, date, label]) => ({ id, title, active, date, label }));

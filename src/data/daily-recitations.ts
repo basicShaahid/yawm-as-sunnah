@@ -5,7 +5,6 @@ import { phrases } from "./prayer-guide";
 // Classical Arabic, independent English meanings, existing reviewed text where available.
 // An item appearing in the reference collection does not make its count obligatory.
 export const adhkarReference = "https://dhikr-one-bice.vercel.app/";
-const lwa = "https://lifewithallah.com/dhikr-dua/main-adhkar/";
 const ref = (book: string, num: string) => "https://sunnah.com/" + book + ":" + num;
 const qref = (num: string) => "https://quran.com/" + num.replace(":", "/").replace("–", "-");
 type Fields = Pick<Recitation, "title" | "arab" | "latin" | "translation" | "book" | "num" | "n" | "note" | "grade"> & { sourceUrl?: string };
@@ -137,7 +136,7 @@ export function buildDailyRecitations(existing: Recitation[]): Recitation[] {
         add("rabbil-alamin", {
             title: "Ask for the good of this " + (evening ? "night" : "day"),
             arab: (evening ? "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا" : "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ"),
-            latin: evening ? "Amsaynā wa amsal-mulku lillāhi rabbil-ʿālamīn. Allāhumma innī asʾaluka khayra hādhihil-laylah, fatḥahā wa naṣrahā wa nūrahā wa barakatahā wa hudāhā, wa aʿūdhu bika min sharri mā fīhā wa sharri mā baʿdahā." : "Aṣbaḥnā wa aṣbaḥal-mulku lillāhi rabbil-ʿālamīn. Allāhumma innī asʾaluka khayra hādhal-yawm, fatḥahu wa naṣrahu wa nūrahu wa baratahu wa hudāhu, wa aʿūdhu bika min sharri mā fīhi wa sharri mā baʿdahu.",
+            latin: evening ? "Amsaynā wa amsal-mulku lillāhi rabbil-ʿālamīn. Allāhumma innī asʾaluka khayra hādhihil-laylah, fatḥahā wa naṣrahā wa nūrahā wa barakatahā wa hudāhā, wa aʿūdhu bika min sharri mā fīhā wa sharri mā baʿdahā." : "Aṣbaḥnā wa aṣbaḥal-mulku lillāhi rabbil-ʿālamīn. Allāhumma innī asʾaluka khayra hādhal-yawm, fatḥahu wa naṣrahu wa nūrahu wa barakatahu wa hudāhu, wa aʿūdhu bika min sharri mā fīhi wa sharri mā baʿdahu.",
             translation: "We have entered this " + (evening ? "night" : "day") + " and sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for its good, its openings, help, light, blessings and guidance. I seek refuge in You from its evil and what follows it.",
             book: "abudawud", num: "5084", n: 1, sourceUrl: ref("abudawud", "5084"),
             note: "Included in the reference collection; the cited report is graded weak by al-Albani.",

@@ -139,11 +139,21 @@ test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
         await evening.click();
         await expect(page.locator(".gr-index")).toContainText("24");
         await expect(page.locator("#grBeadZone")).toBeVisible();
+        // Exercise the actual bead surface and layout in both orientations.
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(page.locator("#grBeadZone")).toBeVisible();
+        await page.locator("#grBeadZone").click();
+        await expect(page.locator("#grCountLabel")).toContainText("1");
+        await page.locator("#grMinus").click();
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(page.locator("#grBeadZone")).toBeVisible();
+        await expect(page.locator("#grPlus")).toBeVisible();
         await page.locator("#grPlus").click();
         await expect(page.locator("#grCountLabel")).toContainText("1");
         await page.locator("#grMinus").click();
         await expect(page.locator("#grCountLabel")).toContainText("0");
         await page.locator("#closeReader").click();
+        await page.setViewportSize({ width: 390, height: 844 });
         await page.locator("#timeLabRange").fill("1150");
         await expect(evening).toBeEnabled();
         await page.locator("#timeLabRange").fill("1210");
