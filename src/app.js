@@ -5851,28 +5851,27 @@ dashboard = function (s) {
     const { main, rest, priority, alternatives } = priorityCircles(s, plans, v17CircleAlternate);
     const circle = (p, mainSlot = -1, tomorrow = false) => {
         const featured = !tomorrow && mainSlot >= 0;
-        const enabled = true;
         const first = featured && mainSlot === 0;
         const pulse = featured && p.active && p.id === priority && prefs.priorityPulse !== false;
         const progress = Math.round(100 * p.stats.finished / Math.max(1, p.stats.total));
         const status = tomorrow ? "Next in queue" : p.complete ? "Complete" : !p.active ? "Outside window" :
             !featured ? "Next in queue" : p.stats.finished + " / " + p.stats.total;
         const time = v18WindowLabel(p.id, tomorrow ? s.next : s.t);
-        const name = p.title + (p.id === "dhuhr-before" ? " (before)" : p.id === "dhuhr-after" ? " (after)" : "");
+        const name = p.title;
         return '<button type="button" class="v17-orb ' +
             (first ? "v17-orb-primary " : featured ? "v17-orb-secondary " : "v17-orb-mini ") +
             (featured && p.active ? "is-available " : "is-queued ") + (p.complete ? "is-complete " : "") +
             (pulse ? "v17-pulse " : "") + (!tomorrow && p.id === priority ? "is-priority" : "") +
             (tomorrow ? '" data-v17-tomorrow="' : '" data-v17-collection="') + escapeHtml(p.id) + '" aria-label="' +
             escapeHtml(name + " · " + status + (!tomorrow && p.id === priority ? " · Recommended now" : "")) +
-            '"' + (enabled ? "" : " disabled") + '>' +
+            '">' +
             '<svg class="v17-orb-ring" viewBox="0 0 100 100" aria-hidden="true">' +
             '<circle class="v17-orb-track" cx="50" cy="50" r="47"/>' +
             '<circle class="v17-orb-progress" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="' +
             progress + ' 100"/></svg><span class="v17-orb-copy">' +
             (!tomorrow && p.id === priority ? '<span class="v17-now">Recommended now</span>' : "") +
             '<strong>' + escapeHtml(p.title) + '</strong>' +
-            '<small>' + escapeHtml(p.id === "dhuhr-before" ? "Before Dhuhr · " + status : p.id === "dhuhr-after" ? "After Dhuhr · " + status : status) +
+            '<small>' + escapeHtml(status) +
             '</small>' + (time ? '<small class="v18-window">' + escapeHtml(time) + '</small>' : "") + '</span></button>';
     };
     const nextDate = addDay(s.date, 1);
@@ -5891,7 +5890,7 @@ dashboard = function (s) {
     });
     return '<div class="v17-home">' + testerButton + '<section class="v16-current v17-current" aria-label="Current worship period">' +
         '<div><span class="v16-overline">' + (previewTime ? "Test preview" : "Daily remembrance") +
-        '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) +
+        '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) + ' · ' + escapeHtml(s.timetableSource) +
         '</p></div><div class="v16-current-clock"><b id="clock">' + clock(s.min) + '</b></div></section>' +
         '<h3 class="v17-priority-heading">Priority now</h3><section class="v17-orbit" aria-label="Current recitation collections">' +
         '<div class="v17-orbit-main">' + (main[0] ? circle(main[0], 0) : "") + '</div>' +

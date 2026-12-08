@@ -17,7 +17,7 @@ export const sunnahGuides: Partial<Record<DailyId, Guide>> = {
             "In one reported night prayer the Prophet ﷺ recited Al-Baqarah, An-Nisa and Al-Imran at a measured pace. This is an example, not a required sequence.",
             "Use the reported opening supplication and make dua in sujud. Finish with Witr if you have not already prayed it.",
         ],
-        links: [hadith("Bukhari 1137", "bukhari:1137"), hadith("Muslim 772", "muslim:772"), hadith("Bukhari 1120", "bukhari:1120"), hadith("Muslim 755a", "muslim:755a")],
+        links: [hadith("Bukhari 1137", "bukhari:1137"), hadith("Muslim 772", "muslim:772"), hadith("Bukhari 1120", "bukhari:1120"), hadith("Bukhari 1145", "bukhari:1145"), hadith("Muslim 755a", "muslim:755a")],
     },
     "fajr-sunnah": {
         rakats: "2 rak'ahs",
@@ -26,7 +26,7 @@ export const sunnahGuides: Partial<Record<DailyId, Guide>> = {
             "Keep the two rak'ahs brief. A reported recitation is Al-Kafirun after Al-Fatihah in the first, and Al-Ikhlas after Al-Fatihah in the second.",
             "Another reported option is Qur'an 2:136 in the first and 3:52 or 3:64 in the second. These are alternatives, not additions to the first pair of surahs.",
         ],
-        links: [hadith("Muslim 726", "muslim:726"), hadith("Muslim 727a/b", "muslim:727a"), quran("Al-Kafirun", "109"), quran("Al-Ikhlas", "112"), quran("2:136", "2/136"), quran("3:52", "3/52"), quran("3:64", "3/64")],
+        links: [hadith("Muslim 726", "muslim:726"), hadith("Muslim 727a", "muslim:727a"), hadith("Muslim 727b", "muslim:727b"), quran("Al-Kafirun", "109"), quran("Al-Ikhlas", "112"), quran("2:136", "2/136"), quran("3:52", "3/52"), quran("3:64", "3/64")],
     },
     duha: {
         rakats: "2 rak'ahs minimum; 4 is also reported",
