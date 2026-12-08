@@ -213,6 +213,20 @@ test("guided reading fits the viewport with paging for very long recitations", a
     // Verify both portrait and landscape at the longest Quran / supplication passages.
     for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
         await page.setViewportSize(viewport);
+        if (viewport.width > viewport.height) {
+            // The recitation has its own full-width row, not a right-hand sidebar.
+            await expect.poll(async () => page.locator("#readerContent").evaluate(root => {
+                const reading = root.querySelector(".gr-scroll")!.getBoundingClientRect();
+                const footer = root.querySelector(".gr-bottom")!.getBoundingClientRect();
+                const header = root.querySelector(".gr-top")!.getBoundingClientRect();
+                const frame = root.getBoundingClientRect();
+                return reading.width >= frame.width - 2 &&
+                    reading.top >= header.bottom - 1 &&
+                    footer.top >= reading.bottom - 1 &&
+                    footer.bottom <= frame.bottom + 1 &&
+                    reading.height > frame.height / 2;
+            })).toBe(true);
+        }
         for (let i = 0; i < 5; i++) {
             await expect.poll(async () => page.locator("#grScroll").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(2);
             await expect(page.locator("#grBeadZone")).toBeVisible();
@@ -272,4 +286,47 @@ test("queued circles open without recording future progress; Isha Sunnah has spe
     await expect(page.locator(".gr-index")).toContainText("24");
     await page.locator("#closeReader").click();
     await expect(page.locator(".footer")).toHaveCount(0);
+});
+
+test("landscape reader keeps the full-width text above the compact footer on rotation", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Choose a city instead", { exact: true }).click();
+    await page.locator("#v16City").selectOption("Dubai");
+    await page.getByRole("button", { name: "Use this city" }).click();
+    await page.locator('[data-v17-collection="evening"]').click();
+    await expect(page.locator("#readerContent")).toHaveClass(/v17-fit/);
+    for (const viewport of [
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+        { width: 1280, height: 720 },
+        { width: 390, height: 844 },
+    ]) {
+        await page.setViewportSize(viewport);
+        await expect.poll(async () => page.locator("#readerContent").evaluate(root => {
+            const frame = root.getBoundingClientRect();
+            const reading = root.querySelector(".gr-scroll")!.getBoundingClientRect();
+            const footer = root.querySelector(".gr-bottom")!.getBoundingClientRect();
+            const buttons = [...root.querySelectorAll(".gr-bottom button, #grBeadZone")];
+            return reading.width >= frame.width - 2 &&
+                reading.height > frame.height / 2 &&
+                footer.top >= reading.bottom - 1 &&
+                footer.bottom <= frame.bottom + 1 &&
+                buttons.every(el => {
+                    const rect = el.getBoundingClientRect();
+                    return rect.top >= footer.top - 1 && rect.bottom <= footer.bottom + 1 &&
+                        rect.left >= frame.left - 1 && rect.right <= frame.right + 1;
+                });
+        })).toBe(true);
+        await expect.poll(async () => page.locator("#grScroll").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(2);
+        await expect(page.locator("#grBeadZone")).toBeVisible();
+        await expect(page.locator("#grSkip")).toBeVisible();
+        await expect(page.locator("#grNext")).toBeVisible();
+    }
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.locator("#grPlus").click();
+    await expect(page.locator("#grCountLabel")).toContainText("1");
+    await page.locator("#grMinus").click();
+    await expect(page.locator("#grCountLabel")).toContainText("0");
+    await page.locator("#grSkip").click();
+    await expect(page.locator(".gr-index")).toContainText("2 of 24");
 });

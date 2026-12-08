@@ -1274,19 +1274,7 @@ body .v16-occasion-grid button {
     .v17-mini-grid { gap: 5px; }
     .v17-orb-mini small { font-size: 9px; }
 }
-@media (orientation: landscape) and (max-height: 520px) {
-    #reader.gesture-reader #readerContent {
-        height: 100dvh;
-        max-height: 100dvh;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(240px, 38%);
-        grid-template-rows: auto minmax(0, 1fr);
-    }
-    #reader.gesture-reader .gr-top { grid-column: 1 / -1; }
-    #reader.gesture-reader .gr-scroll { min-height: 0; overflow-y: auto; }
-    #reader.gesture-reader .gr-bottom { min-height: 0; overflow-y: auto; }
-    #reader.gesture-reader .gr-beadzone { min-height: 92px; }
-}
+
 
 /* V17 preview-only tester: one click from Home, with a scrollable control panel. */
 .v17-test-launch {
@@ -1397,11 +1385,7 @@ body .v16-occasion-grid button {
     color: var(--green);
 }
 .v17-reading-pages button:disabled { opacity: 0.45; }
-@media (orientation: landscape) and (max-height: 520px) {
-    #reader.gesture-reader #readerContent.v17-fit { max-width: 1100px; }
-    #reader .v17-fit .gr-bottom { align-content: center; display: grid; }
-    #reader .v17-fit .gr-scroll { padding: 5px 12px; }
-}
+
 
 /* V17 compact reader: keep the counter and all navigation in one short footer. */
 #reader .v17-fit .gr-bottom {
@@ -1452,9 +1436,7 @@ body .v16-occasion-grid button {
     font-size: 12px;
 }
 .v17-tomorrow .v17-orb { opacity: 0.60; }
-@media (orientation: landscape) and (max-height: 520px) {
-    #reader .v17-fit .gr-bottom { overflow-y: auto; }
-}
+
 
 /* V18: queued circles remain accessible, but do not pulse. */
 .v17-orb.is-queued {
@@ -1483,3 +1465,185 @@ body .v16-occasion-grid button {
 .v18-source-links a { color: var(--green); text-decoration: underline; }
 .v18-guide-actions { padding: 10px 18px 16px; }
 .v18-guide-actions button { width: 100%; min-height: 44px; }
+
+/* V18.1: a full-width reader above a compact, non-overlapping landscape footer.
+ * Keep the reading region as the only flexible row. Controls are never positioned
+ * over the Arabic text, transliteration or translation. Portrait is unchanged. */
+@media (orientation: landscape) {
+    #reader.gesture-reader #readerContent {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    #reader.gesture-reader #readerContent > .gr-top,
+    #reader.gesture-reader #readerContent > .gr-scroll,
+    #reader.gesture-reader #readerContent > .gr-bottom {
+        grid-column: 1;
+        min-width: 0;
+    }
+    #reader.gesture-reader #readerContent > .gr-top {
+        grid-row: 1;
+        padding: calc(3px + env(safe-area-inset-top, 0px))
+            max(12px, env(safe-area-inset-right, 0px)) 3px
+            max(12px, env(safe-area-inset-left, 0px));
+    }
+    #reader.gesture-reader #readerContent > .gr-scroll {
+        grid-row: 2;
+        min-height: 0;
+        padding: 4px max(12px, env(safe-area-inset-right, 0px))
+            4px max(12px, env(safe-area-inset-left, 0px));
+    }
+    #reader.gesture-reader #readerContent > .gr-bottom {
+        grid-row: 3;
+        position: static;
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        padding: 4px max(12px, env(safe-area-inset-right, 0px))
+            calc(4px + env(safe-area-inset-bottom, 0px))
+            max(12px, env(safe-area-inset-left, 0px));
+        min-height: 0;
+        overflow: visible;
+    }
+    #reader.gesture-reader #readerContent .gr-progress {
+        margin-top: 3px;
+    }
+    #reader.gesture-reader #readerContent .gr-title {
+        font-size: 14px;
+        line-height: 1.2;
+    }
+    #reader.gesture-reader #readerContent .gr-index {
+        font-size: 11px;
+        line-height: 1.2;
+        margin-top: 2px;
+    }
+    #reader.gesture-reader #readerContent .v17-reading-pages {
+        margin-top: 2px;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+    #reader.gesture-reader #readerContent .v17-reading-pages button {
+        min-height: 30px;
+        padding: 2px;
+    }
+    #reader.gesture-reader #readerContent .gr-reading {
+        width: 100%;
+        max-width: 1400px;
+        margin: auto;
+        padding: 0;
+    }
+    #reader.gesture-reader #readerContent .gr-reading .gr-note {
+        max-width: none;
+    }
+    #reader.gesture-reader #readerContent.v17-fit .gr-reading .arab {
+        line-height: 1.42;
+        margin: 3px 0;
+    }
+    #reader.gesture-reader #readerContent .gr-count:not(.tap):not(.tap-count) {
+        grid-template-columns: minmax(0, 1fr) 64px;
+        gap: 5px;
+        min-width: 0;
+    }
+    #reader.gesture-reader #readerContent .gr-count.left:not(.tap):not(.tap-count) {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+    #reader.gesture-reader #readerContent .gr-countinfo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 2px 5px;
+    }
+    #reader.gesture-reader #readerContent .gr-countnum {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 20px;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    #reader.gesture-reader #readerContent .gr-mini-progress {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0 2px;
+    }
+    /* Counter help is still exposed by the bead surface and button accessible names. */
+    #reader.gesture-reader #readerContent .gr-hint,
+    #reader.gesture-reader #readerContent .gr-swipehint {
+        display: none;
+    }
+    #reader.gesture-reader #readerContent .gr-count-actions {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        flex-wrap: nowrap;
+        gap: 4px;
+        margin: 0;
+    }
+    #reader.gesture-reader #readerContent .gr-count-actions button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 3px 5px;
+        font-size: 14px;
+    }
+    #reader.gesture-reader #readerContent .gr-beadzone {
+        width: 64px;
+        height: 62px;
+        min-height: 62px;
+        border-radius: 12px;
+    }
+    #reader.gesture-reader #readerContent .gr-beadzone svg {
+        width: 48px;
+        height: 60px;
+    }
+    #reader.gesture-reader #readerContent .gr-beadzone .gr-slidearrow {
+        right: 3px;
+        top: 23px;
+        font-size: 15px;
+    }
+    #reader.gesture-reader #readerContent .gr-nav {
+        margin: 0;
+        gap: 4px;
+        min-width: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #reader.gesture-reader #readerContent.v17-fit .gr-nav {
+        grid-template-columns: minmax(0, 1fr) minmax(44px, 0.6fr) minmax(0, 1.2fr);
+    }
+    #reader.gesture-reader #readerContent .gr-nav:only-child,
+    #reader.gesture-reader #readerContent .gr-bottom:not(:has(.gr-count)) .gr-nav {
+        grid-column: 1 / -1;
+    }
+    #reader.gesture-reader #readerContent .gr-nav button {
+        min-width: 0;
+        min-height: 44px;
+        padding: 3px 4px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+    #reader.gesture-reader #readerContent .gr-count.tap {
+        display: block;
+        padding: 0;
+    }
+    #reader.gesture-reader #readerContent .gr-count.tap .gr-countinfo {
+        grid-template-columns: minmax(0, 1fr) minmax(64px, 1.3fr) auto;
+    }
+    #reader.gesture-reader #readerContent .gr-count.tap .gr-tap {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        min-height: 44px;
+        padding: 3px;
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+    #reader.gesture-reader #readerContent .gr-count.tap .gr-count-actions {
+        grid-column: 3;
+    }
+    #reader.gesture-reader #readerContent .gr-count.tap .gr-count-actions button {
+        min-width: 44px;
+        padding: 3px;
+        font-size: 11px;
+    }
+}
