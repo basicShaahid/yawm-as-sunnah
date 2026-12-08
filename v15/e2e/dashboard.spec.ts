@@ -13,6 +13,7 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     await expect(page.locator("[data-v17-collection]")).toHaveCount(15);
     await expect(page.locator(".v17-orbit [data-v17-collection]")).toHaveCount(3);
     await expect(page.locator(".v17-rest [data-v17-collection]:disabled")).toHaveCount(12);
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
     await expect(page.getByText("Everyday duas", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByText("About & religious sources", { exact: true }).click();
@@ -226,4 +227,29 @@ test("guided reading fits the viewport with paging for very long recitations", a
             if (await page.locator("#grNext").isEnabled()) await page.locator("#grNext").click();
         }
     }
+});
+
+test("V17 skip preserves partial recitation progress and tomorrow is read-only", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Choose a city instead", { exact: true }).click();
+    await page.locator("#v16City").selectOption("Dubai");
+    await page.getByRole("button", { name: "Use this city" }).click();
+    await page.getByRole("button", { name: "Open time tester" }).click();
+    const asr = await page.locator("#timeLabPreset option").filter({ hasText: "Asr / evening adhkar" }).getAttribute("value");
+    await page.locator("#timeLabPreset").selectOption(asr!);
+    await expect(page.locator(".v17-orbit [data-v17-collection]")).toHaveCount(3);
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
+    await page.locator('[data-v17-collection="evening"]').click();
+    await page.locator("#grPlus").click();
+    await page.locator("#grNext").click();
+    await expect(page.locator(".gr-index")).toContainText("2 of 24");
+    await page.locator("#grPlus").click();
+    await expect(page.locator("#grCountLabel")).toContainText("1");
+    await page.locator("#grSkip").click();
+    await expect(page.locator(".gr-index")).toContainText("3 of 24");
+    await expect(page.locator(".gr-progress")).toHaveAttribute("aria-valuenow", "1");
+    await page.locator("#grPrev").click();
+    await expect(page.locator("#grCountLabel")).toContainText("1");
+    await page.locator("#closeReader").click();
+    await expect(page.locator(".v17-tomorrow [data-v17-tomorrow]:disabled")).toHaveCount(15);
 });

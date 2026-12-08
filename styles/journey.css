@@ -1402,3 +1402,56 @@ body .v16-occasion-grid button {
     #reader .v17-fit .gr-bottom { align-content: center; display: grid; }
     #reader .v17-fit .gr-scroll { padding: 5px 12px; }
 }
+
+/* V17 compact reader: keep the counter and all navigation in one short footer. */
+#reader .v17-fit .gr-bottom {
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+#reader .v17-fit .gr-count:not(.tap):not(.tap-count) {
+    grid-template-columns: minmax(0, 1fr) 80px;
+    gap: 4px;
+}
+#reader .v17-fit .gr-count.left:not(.tap):not(.tap-count) {
+    grid-template-columns: 80px minmax(0, 1fr);
+}
+#reader .v17-fit .gr-countnum { font-size: 21px; line-height: 1.1; }
+#reader .v17-fit .gr-mini-progress { margin: 2px 8px; }
+#reader .v17-fit .gr-hint { margin: 2px 0 3px; font-size: 10px; }
+#reader .v17-fit .gr-count-actions { gap: 4px; }
+#reader .v17-fit .gr-count-actions button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 2px 6px;
+}
+#reader .v17-fit .gr-beadzone { height: 78px; min-height: 76px; border-radius: 14px; }
+#reader .v17-fit .gr-beadzone svg { height: 76px; width: 52px; }
+#reader .v17-fit .gr-slidearrow { top: 27px; right: 5px; font-size: 17px; }
+#reader .v17-fit .gr-nav {
+    grid-template-columns: minmax(0, 1fr) minmax(44px, 0.6fr) minmax(0, 1.2fr);
+    gap: 5px;
+    margin-top: 4px;
+}
+#reader .v17-fit .gr-nav button { min-height: 44px; font-size: 12px; padding: 3px 4px; }
+#reader .v17-fit #grSkip { background: transparent; color: #f0d99e; }
+#reader .v17-fit .gr-header .gr-icon { min-height: 44px; }
+.v17-priority-heading {
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+    margin: 0 0 4px;
+}
+.v17-tomorrow {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.v17-tomorrow h3 small {
+    display: block;
+    margin-top: 4px;
+    font-weight: 400;
+    font-size: 12px;
+}
+.v17-tomorrow .v17-orb { opacity: 0.60; }
+@media (orientation: landscape) and (max-height: 520px) {
+    #reader .v17-fit .gr-bottom { overflow-y: auto; }
+}

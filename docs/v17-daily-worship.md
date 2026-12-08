@@ -7,3 +7,5 @@ Three featured circles, with the highest-priority unfinished collection gently p
 Preview Home has a direct time tester button, 12 dynamically generated period/boundary checkpoints, exact local time, date, city and existing provider comparison. The panel collapses after a preset or exact time is selected. Clearing test recitations does not change real progress. Production branch remains unchanged.
 
 Guided recitation reader fits all enabled text to the viewport using measured layout. It uses smaller but bounded text sizes and non-scrolling reading pages for longer text; counter and recitation navigation remain separate. Extreme browser zoom retains an accessible scroll fallback. No religious content, source or counts changed.
+
+V17 reader: explicit Skip bypasses confirmation and preserves partial counts, with a smaller Tasbeeh footer and readable no-scroll fit/paging. Home is divided into three priority circles, twelve remaining circles for today, and fifteen read-only tomorrow circles, using the selected local date. Tomorrow creates no progress entries. Source wording and timings unchanged.
