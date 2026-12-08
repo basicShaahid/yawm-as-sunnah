@@ -151,6 +151,14 @@ export function renderSettings({
             "Prevent the screen locking while the reader is open, where supported.",
         );
     const beads =
+        field("readerCounter", "Recitation counter", [
+            ["slide", "Sliding Tasbeeh beads"],
+            ["tap", "Simple tap counter"],
+        ]) +
+        field("readerHand", "Bead position", [
+            ["right", "Right-handed"],
+            ["left", "Left-handed"],
+        ]) +
         field(
             "tasbihVariant",
             "Post-Salah tasbih form",
@@ -165,7 +173,7 @@ export function renderSettings({
             "Gentle vibration",
             "Vibrate when reaching a count on supported devices.",
         ) +
-        '<div class="settings-form-note">Tap once after each recitation. In guided collections, Next becomes available when the displayed count is reached.</div>' +
+        '<div class="settings-form-note">Tap or slide down after reciting; slide up to undo. You can switch to the simple tap counter. The counts are personal collection targets, not obligations.</div>' +
         '<details class="settings-advanced"><summary>Other reader and prayer-guide preferences</summary>' +
         field("readingLayout", "Prayer-guide reading layout", [
             ["scroll", "Continuous scrolling"],
@@ -245,7 +253,7 @@ export function renderSettings({
         e(entryCount) +
         ' source-linked recitation records. References are provided for verification; independent qualified scholarly review is pending. Prayer times are estimates.</p><div class="settings-actions"><button class="secondary" data-reports>Export corrections (' +
         e(reportCount) +
-        ')</button><button class="secondary" data-content-export>Export review database</button></div><p class="setting-help">Correction reports remain local until you export and share them.</p><p class="setting-help">Yawm as-Sunnah · Development edition V16.6</p>';
+        ')</button><button class="secondary" data-content-export>Export review database</button></div><p class="setting-help">Correction reports remain local until you export and share them.</p><p class="setting-help">Yawm as-Sunnah · Development edition V17 preview</p>';
     return (
         '<div class="settings-page"><div class="page-title"><h1>Settings</h1><p class="small">Choose a section to change your preferences. Most settings save automatically.</p></div><div class="settings-list">' +
         section(

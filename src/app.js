@@ -3,6 +3,8 @@ import { cities, cityLabel, cityOptions, regionalMethod, locationSchema } from "
 import { providerZone } from "../v15/domain/provider-zones";
 import { validProviderTimes } from "../v15/domain/provider-timetable";
 import { createElement } from "react";
+import { buildDailyRecitations, referenceMorning, referenceEvening } from "./data/daily-recitations";
+import { dailyWindows } from "../v15/domain/daily-windows";
 import { JourneyHome } from "../v15/components/journey-home";
 import { httpsLink, validTimezone, safeRoute } from "../v15/domain/security";
 import { readingPreferences, tapCounter } from "../v15/domain/accessibility";
@@ -75,7 +77,7 @@ const defaults = {
     idleReminder: false,
     developerMode: false,
     readerHand: "right",
-    readerCounter: "tap",
+    readerCounter: "slide",
     readerNav: "buttons",
     gestureSensitivity: "normal",
     tasbihVariant: "100",
@@ -102,7 +104,12 @@ if (!prefs.accessibleReaderV1) {
 }
 delete prefs.easyMode;
 prefs.font = readingPreferences(prefs).font;
-prefs.readerCounter = "tap";
+// Restore the original bead experience once; retain future explicit choices.
+if (!prefs.tasbeehV17) {
+    prefs.readerCounter = "slide";
+    prefs.tasbeehV17 = true;
+}
+if (!["slide", "tap"].includes(prefs.readerCounter)) prefs.readerCounter = "slide";
 prefs.readerNav = "buttons";
 // Asr calculation is independent of jurisprudential guidance.
 delete prefs.madhhab;
@@ -2593,7 +2600,7 @@ function grCounterHTML(d, n) {
     if (!d.n || prefs.readerCounter === "hidden") return "";
     let slide = prefs.readerCounter !== "tap",
         complete = n >= d.n;
-    return `<div class="gr-count ${slide ? "" : "tap"} ${slide && prefs.readerHand === "left" ? "left" : ""} ${complete ? "complete" : ""}" id="grCount"><div class="gr-countinfo"><div class="gr-countnum" id="grCountLabel" role="status" aria-live="polite">${n} <small>/ ${d.n}</small></div><div class="gr-mini-progress" aria-hidden="true"><i style="width:${(n / d.n) * 100}%"></i></div><p class="gr-hint">${complete ? "Recitation count reached" : slide ? "Slide down to count · up to undo" : "Tap after reciting"}</p>${slide ? '<div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ' + (n === 0 ? "disabled" : "") + '>−</button><button id="grPlus" aria-label="Count one recitation" ' + (complete ? "disabled" : "") + '>+</button><button id="grReset" aria-label="Reset counter">↺</button></div>' : `<button class="gr-tap" id="grPlus" ${complete ? "disabled" : ""}>${complete ? "Count complete" : "Tap to count"}</button><div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ${n === 0 ? "disabled" : ""}>−</button><button id="grReset" aria-label="Reset counter">↺</button></div>`}</div>${slide ? `<div id="grBeadZone" class="gr-beadzone ${complete ? "complete" : ""}" role="img" aria-label="Slide down to count one recitation, slide up to undo. Buttons provide the same actions.">${grBeadSVG(n, d.n)}<span class="gr-slidearrow" aria-hidden="true">${complete ? "✓" : "↓"}</span></div>` : ""}</div>`;
+    return `<div class="gr-count ${slide ? "" : "tap"} ${slide && prefs.readerHand === "left" ? "left" : ""} ${complete ? "complete" : ""}" id="grCount"><div class="gr-countinfo"><div class="gr-countnum" id="grCountLabel" role="status" aria-live="polite">${n} <small>/ ${d.n}</small></div><div class="gr-mini-progress" aria-hidden="true"><i style="width:${(n / d.n) * 100}%"></i></div><p class="gr-hint">${complete ? "Recitation count reached" : slide ? "Slide down to count · up to undo" : "Tap after reciting"}</p>${slide ? '<div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ' + (n === 0 ? "disabled" : "") + '>−</button><button id="grPlus" aria-label="Count one recitation" ' + (complete ? "disabled" : "") + '>+</button><button id="grReset" aria-label="Reset counter">↺</button></div>' : `<button class="gr-tap" id="grPlus" ${complete ? "disabled" : ""}>${complete ? "Count complete" : "Tap to count"}</button><div class="gr-count-actions"><button id="grMinus" aria-label="Undo one count" ${n === 0 ? "disabled" : ""}>−</button><button id="grReset" aria-label="Reset counter">↺</button></div>`}</div>${slide ? `<div id="grBeadZone" class="gr-beadzone ${complete ? "complete" : ""}" role="button" tabindex="0" aria-label="Tap or slide down to count one recitation, slide up to undo. Buttons provide the same actions.">${grBeadSVG(n, d.n)}<span class="gr-slidearrow" aria-hidden="true">${complete ? "✓" : "↓"}</span></div>` : ""}</div>`;
 }
 function grUpdateCount(delta, reset = false) {
     let d = grCurrent();
@@ -4661,6 +4668,18 @@ function y13ReaderProgress() {
 const y13Draw = drawReader;
 drawReader = function () {
     y13Draw();
+    if (y13Active?.plan?.key.includes("|v17|")) {
+        const d = grCurrent();
+        $(".gr-review")?.remove();
+        $(".gr-tools")?.remove();
+        $("#grInfoBody")?.remove();
+        const evidence = $(".gr-source");
+        if (evidence && d.sourceUrl) {
+            evidence.innerHTML = '<a href="' + escapeHtml(httpsLink(d.sourceUrl)) +
+                '" target="_blank" rel="noopener noreferrer">' + escapeHtml((refs[d.book] || d.book) + " " + d.num) +
+                '</a> · ' + escapeHtml(d.grade);
+        }
+    }
     y13ReaderProgress();
 };
 const y13UpdateCount = grUpdateCount;
@@ -4708,6 +4727,9 @@ function y13Start(id) {
         showStatus("The prayer period has changed. Choose the current remembrance.");
         return;
     }
+    startRecitationPlan(plan);
+}
+function startRecitationPlan(plan) {
     const record = y13Record(plan);
     record.started = true;
     y13Save();
@@ -5094,15 +5116,15 @@ document.addEventListener(
 // V13.4 — guided tasbih: a larger bead surface and explicit progression.
 // The counter remains manually controlled; swiping the reading area cannot skip a required count.
 // The single reader counter uses explicit taps and the existing count guards.
+const v17OriginalBeads = grCounterHTML;
 grCounterHTML = function (d, n) {
-    return tapCounter(d.n, n);
+    return prefs.readerCounter === "slide" ? v17OriginalBeads(d, n) : tapCounter(d.n, n);
 };
 // Wrap the existing drag binding. Only a genuine short tap adds a count;
 // a drag is handled by the original listener, avoiding a double increment.
 const v134Bind = grBindBeads;
 grBindBeads = function () {
     v134Bind();
-    if (!y13Active) return;
     const z = $("#grBeadZone");
     if (!z) return;
     let tap = null;
@@ -5146,7 +5168,8 @@ y13ReaderProgress = function () {
     if (hint && grCurrent()?.n)
         hint.textContent = v134CanAdvance()
             ? "Count reached"
-            : grCurrent().n - grCount() + " remaining";
+            : grCurrent().n - grCount() + " remaining · " +
+                (prefs.readerCounter === "slide" ? "Tap / slide down · slide up to undo" : "Tap to count");
 };
 const v134Move = grMove;
 grMove = function (dir) {
@@ -5375,6 +5398,9 @@ document.addEventListener(
 );
 // Register additional optional duas once; no modification of Home's ordered collections.
 extendRecitations(db, dua);
+refs.adab = "Al-Adab Al-Mufrad";
+refs.reference = "Reference collection";
+db.push(...buildDailyRecitations(db));
 document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-v137-refresh]")) return;
     v137Seed = (Math.random() * 4294967296) >>> 0;
@@ -5670,35 +5696,83 @@ function journeyOpen(item) {
     $("#journeyGuideBody").scrollTop = 0;
     $("#journeyGuideClose").focus({ preventScroll: true });
 }
-const oldJourneyDashboard = dashboard;
+// V17 Home: the user's exact daily sequence; no beginner lesson or unrelated suggestions.
+const commonSunnahDuas = ["v17-ruku", "v17-sujud", "v17-before-salam"];
+function v17Plans(s) {
+    const postIds = prefs.tasbihVariant === "34"
+        ? [...post.slice(0, 4), "subhan34set", "hamd34set", "takbir34set", ...post.slice(8)]
+        : [...post];
+    const ids = {
+        tahajjud: ["nightAwake", "v17-tahajjud-opening", "v17-before-salam"],
+        "fajr-sunnah": ["v17-fajr-kafirun", "v17-fajr-ikhlas", "v17-before-salam"],
+        fajr: [...postIds, "fajrProvision"],
+        morning: referenceMorning,
+        duha: ["v17-duha-forgiveness"],
+        "dhuhr-before": commonSunnahDuas,
+        dhuhr: postIds,
+        "dhuhr-after": commonSunnahDuas,
+        asr: postIds,
+        evening: referenceEvening,
+        maghrib: postIds,
+        "maghrib-after": commonSunnahDuas,
+        isha: postIds,
+        "isha-after": commonSunnahDuas,
+        witr: ["v17-witr-qunut", "afterWitr"],
+    };
+    return dailyWindows(s).map((w) => {
+        const recitations = ids[w.id];
+        return {
+            ...w,
+            ids: recitations,
+            key: w.date + "|v17|" + w.id + "|" + recitations.join(","),
+            kind: "Dhikr & dua",
+            desc: w.label,
+            conditional: false,
+        };
+    });
+}
 dashboard = function (s) {
-    if (y14View === "more") return oldJourneyDashboard(s);
     focusStage = null;
     displayedGuide = null;
     visibleTasks = [];
     sectionScope = "Today|" + s.stage;
-    const items = journeyItems(s),
-        primary = visibleJourney(items).primary;
-    const key = s.stage + "|" + (primary?.id || "done") + "|" + !!previewTime,
-        animate = key !== journeyAnimationKey && motionAllowed();
-    journeyAnimationKey = key;
-    return createElement(JourneyHome, {
-        s,
-        items,
-        occasions: occasionChoices(y13Plans(s), y13Stats),
-        escape: escapeHtml,
-        periodLabel,
-        fmt,
-        clock,
-        duration,
-        preview: !!previewTime,
-        animate,
-        locationLabel: locationLabel(),
-        locationMessage,
-        locationMode: prefs.locationMode,
-        cityNames: cityOptions.map(([city]) => city),
-    });
+    if (!s.t.valid) {
+        return '<section class="home-timetable location-setup v16-setup">' +
+            '<h2>Set your prayer location</h2><button type="button" class="primary" data-use-location>Use my current location</button>' +
+            '<p class="small" data-location-status role="status">' + escapeHtml(locationMessage) + '</p>' +
+            '<details class="journey-fold"><summary>Choose a city instead</summary><label for="v16City">City</label>' +
+            '<select id="v16City"><option value="">Select a city</option>' +
+            cityOptions.map(([city, label]) => '<option value="' + escapeHtml(city) + '">' + escapeHtml(label) + '</option>').join("") +
+            '</select><button type="button" class="primary" data-v16-city disabled>Use this city</button>' +
+            '<button type="button" class="secondary" data-nav="Settings">Other location options</button></details></section>';
+    }
+    const plans = v17Plans(s);
+    const rows = plans.map((plan, i) => {
+        const stats = y13Stats(plan), completed = stats.left === 0;
+        const status = completed ? "Complete" : plan.active ? stats.finished + " / " + stats.total : "Outside window";
+        return '<li><button type="button" class="v17-step ' + (plan.active ? "is-active" : "") +
+            (completed ? " is-complete" : "") + '" data-v17-collection="' + plan.id + '"' +
+            (plan.active ? "" : " disabled") + '><span class="v17-step-no">' + String(i + 1).padStart(2, "0") +
+            '</span><span class="v17-step-copy"><strong>' + escapeHtml(plan.title) + '</strong><small>' +
+            escapeHtml(plan.label) + '</small></span><span class="v17-step-status">' + escapeHtml(status) +
+            '</span></button></li>';
+    }).join("");
+    return '<div class="v17-home"><section class="v16-current v17-current" aria-label="Current worship period">' +
+        '<div><span class="v16-overline">' + (previewTime ? "Test preview" : "Daily remembrance") +
+        '</span><h2>' + escapeHtml(periodLabel(s.stage, s)) + '</h2><p>' + escapeHtml(locationLabel()) +
+        '</p></div><div class="v16-current-clock"><b id="clock">' + clock(s.min) + '</b></div></section>' +
+        '<ol class="v17-timeline" aria-label="Daily worship sequence">' + rows + '</ol></div>';
 };
+document.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-v17-collection]");
+    if (!button || button.disabled) return;
+    const plan = v17Plans(state()).find((p) => p.id === button.dataset.v17Collection);
+    if (!plan?.active) {
+        render();
+        return;
+    }
+    startRecitationPlan(plan);
+});
 $("#journeyGuide")?.addEventListener("close", () => {
     journeySelected = null;
 });

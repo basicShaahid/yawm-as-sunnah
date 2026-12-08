@@ -1116,3 +1116,90 @@ body .v16-occasion-grid button {
         font-size: var(--arab) !important;
     }
 }
+
+/* V17 daily timeline: portrait and landscape, with no extra lesson content. */
+.v17-home {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 12px 32px;
+}
+.v17-current {
+    margin-bottom: 16px;
+}
+.v17-timeline {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+}
+.v17-timeline li {
+    min-width: 0;
+}
+.v17-step {
+    width: 100%;
+    min-height: 68px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--line, #54645a);
+    border-radius: 15px;
+    background: var(--panel, #1e3128);
+    color: var(--text, #f1eee7);
+}
+.v17-step.is-active {
+    border-color: #b79c5b;
+    box-shadow: inset 3px 0 #b79c5b;
+}
+.v17-step.is-complete {
+    border-color: #6b9c79;
+}
+.v17-step:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+.v17-step-no, .v17-step-status, .v17-step-copy small {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+.v17-step-copy {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+}
+.v17-step-copy strong, .v17-step-copy small {
+    overflow-wrap: anywhere;
+}
+.v17-step-status {
+    text-align: right;
+}
+.v17-step:focus-visible, #grBeadZone:focus-visible {
+    outline: 2px solid #c5a76b;
+    outline-offset: 2px;
+}
+@media (min-width: 760px) {
+    .v17-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 390px) {
+    .v17-home { padding-inline: 4px; }
+    .v17-step { gap: 7px; padding: 9px; grid-template-columns: 24px minmax(0, 1fr) auto; }
+    .v17-step-status { font-size: 0.7rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    #reader.gesture-reader #readerContent {
+        height: 100dvh;
+        max-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 38%);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    #reader.gesture-reader .gr-top { grid-column: 1 / -1; }
+    #reader.gesture-reader .gr-scroll { min-height: 0; overflow-y: auto; }
+    #reader.gesture-reader .gr-bottom { min-height: 0; overflow-y: auto; }
+    #reader.gesture-reader .gr-beadzone { min-height: 92px; }
+}

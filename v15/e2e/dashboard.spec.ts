@@ -10,9 +10,8 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
     await expect(page.locator("body")).toHaveClass(/quiet-motion/);
     await expect(page.locator("html")).toHaveCSS("--arab", "42px");
     await expect(page.locator("#timeLab")).toBeHidden();
-    await page.getByText("Everyday duas", { exact: true }).click();
-    await page.getByRole("button", { name: "Food & drink", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Food & drink", exact: true })).toBeVisible();
+    await expect(page.locator("[data-v17-collection]")).toHaveCount(15);
+    await expect(page.getByText("Everyday duas", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByText("About & religious sources", { exact: true }).click();
     await page.getByText("Developer tools", { exact: true }).click();
@@ -27,8 +26,12 @@ test("V16 setup, occasion navigation and simulator", async ({ page }) => {
         session: sessionStorage.getItem("yas-v13-session"),
     }));
     // The preview has independent progress; confirm a suggested prayer, if present.
-    const confirm = page.locator("[data-journey-done]").first();
-    if (await confirm.isVisible()) await confirm.click();
+    const available = page.locator("[data-v17-collection]:enabled").first();
+    if (await available.isVisible()) {
+        await available.click();
+        await expect(page.locator("#grDuaTitle")).toBeVisible();
+        await page.locator("#closeReader").click();
+    }
     expect(
         await page.evaluate(() => ({
             done: localStorage.getItem("yas-done"),
@@ -108,5 +111,42 @@ test.describe("isolated published timetable fixture", () => {
         await expect(page.locator("#timeLabZone")).toContainText("ACJU test fixture");
         await page.locator("#timeLabReset").click();
         await expect(page.locator("#timeLabZone")).not.toContainText("ACJU test fixture");
+    });
+});
+
+test.describe("V17 daily adhkar windows and restored Tasbeeh", () => {
+    test.use({ serviceWorkers: "block" });
+    test("evening stays open through Maghrib, uses 24 entries and closes at Isha", async ({ page, context }) => {
+        await context.route("**/api/prayer-timetables?*", async (route) => {
+            const date = new URL(route.request().url()).searchParams.get("date");
+            await route.fulfill({ json: {
+                city: "Colombo", date, zone: "LK01", timezone: "Asia/Colombo",
+                source: "ACJU fixture", official: false, provisional: false,
+                times: { Fajr: 330, Sunrise: 420, Dhuhr: 780, Asr: 960, Maghrib: 1140, Isha: 1210, valid: true },
+            } });
+        });
+        await page.goto("/");
+        await page.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.getByText("About & religious sources", { exact: true }).click();
+        await page.getByText("Developer tools", { exact: true }).click();
+        await page.getByRole("button", { name: "Open time testing" }).click();
+        await page.locator("#timeLabCity").selectOption("Colombo");
+        await page.locator("#timeLabApi").click();
+        await expect(page.locator("#timeLabApiStatus")).toContainText("applied to TEST");
+        await page.locator("#timeLabRange").fill("970");
+        const evening = page.locator('[data-v17-collection="evening"]');
+        await expect(evening).toBeEnabled();
+        await evening.click();
+        await expect(page.locator(".gr-index")).toContainText("24");
+        await expect(page.locator("#grBeadZone")).toBeVisible();
+        await page.locator("#grPlus").click();
+        await expect(page.locator("#grCountLabel")).toContainText("1");
+        await page.locator("#grMinus").click();
+        await expect(page.locator("#grCountLabel")).toContainText("0");
+        await page.locator("#closeReader").click();
+        await page.locator("#timeLabRange").fill("1150");
+        await expect(evening).toBeEnabled();
+        await page.locator("#timeLabRange").fill("1210");
+        await expect(evening).toBeDisabled();
     });
 });
